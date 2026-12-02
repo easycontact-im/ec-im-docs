@@ -120,7 +120,17 @@ Zabbix is an open-source enterprise monitoring solution. Easyalert receives aler
         throw 'Response code: ' + req.getStatus() + ' Response: ' + resp;
     }
 
-    return resp;
+    // "Process tags" is on: Zabbix expects a JSON object with a "tags" object and adds them to the event.
+    // The Easyalert incident's id becomes the event tag easyalert_incident_id.
+    var body = {};
+    try {
+        body = JSON.parse(resp);
+    } catch (e) {}
+    var result = {tags: {}};
+    if (body.incidentId) {
+        result.tags.easyalert_incident_id = body.incidentId;
+    }
+    return JSON.stringify(result);
     ```
 
   </Step>
@@ -301,8 +311,13 @@ curl -X POST "YOUR_WEBHOOK_URL" \
   </Accordion>
   <Accordion title="Tags not coming through">
     1. Verify `event_tags`, `host_tags`, `trigger_tags` are in Parameters 2.
-    Check if the script is complete 3. Ensure "Process tags" is checked in media
-    type settings
+    Check if the script is complete
+  </Accordion>
+  <Accordion title="Zabbix logs &quot;cannot process returned result: missing tags field&quot;">
+    "Process tags" is checked but the script returns something other than a JSON object with a `tags` object
+    (an older version of this script returned Easyalert's response as it was). Replace the script with the one
+    above: it returns `{"tags": {"easyalert_incident_id": "..."}}`, and each Zabbix problem then carries the id of
+    its Easyalert incident.
   </Accordion>
   <Accordion title="Wrong severity mapping">
     1. Check if Zabbix sends numeric (0-5) or text severity 2. Configure

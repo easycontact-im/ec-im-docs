@@ -38,7 +38,7 @@ Easyalert supports the following monitoring tools out of the box:
     Open-source enterprise monitoring
   </Card>
   <Card
-    title="Prometheus"
+    title="Prometheus Alertmanager"
     icon="fire"
     href="/guides/configuration/integrations/prometheus"
   >
@@ -90,7 +90,7 @@ Easyalert supports the following monitoring tools out of the box:
 
 <Steps>
   <Step title="Create Integration in Easyalert">
-    Add a new integration and select the source type (Zabbix, Prometheus,
+    Add a new integration and select the source type (Zabbix, Prometheus Alertmanager,
     Grafana, Datadog, or Custom)
   </Step>
   <Step title="Copy Webhook URL">
@@ -121,7 +121,7 @@ Easyalert supports the following monitoring tools out of the box:
   </Step>
   <Step title="Select Source Type">
     Choose the **Source Type** that matches your monitoring tool (Zabbix,
-    Prometheus, Grafana, Datadog, or Custom)
+    Prometheus Alertmanager, Grafana, Datadog, or Custom)
   </Step>
   <Step title="Enter Details">
     - **Name** — Descriptive name (e.g., "Production Prometheus", "Zabbix DC1")
@@ -379,7 +379,7 @@ Easyalert automatically detects the source type based on payload characteristics
 | Source      | Detection Signals                              |
 | ----------- | ---------------------------------------------- |
 | Zabbix      | `event_id`, `trigger_name`, `trigger_severity` |
-| Prometheus  | `alerts` array, `status: firing/resolved`      |
+| Prometheus Alertmanager | `alerts` array, `status: firing/resolved` |
 | Grafana     | `ruleId`, `orgId`, `dashboardURL`              |
 | Datadog     | `alert_id`, `datadoghq.com` in URLs            |
 | Dynatrace   | `PID`, `ProblemID`, `State: OPEN/RESOLVED`     |
