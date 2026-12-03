@@ -10,7 +10,7 @@ Connections define the target systems your workflows interact with — SSH serve
 
 <CardGroup cols={2}>
   <Card title="13 Connection Types" icon="grid-2">
-    SSH, HTTP, Kubernetes, Slack, Jira, Email, Teams, Database, WinRM, Script, OS, Notification, and Custom
+    SSH, HTTP, Kubernetes, Slack, Jira, Email, Teams, Database, WinRM, Script, OS, and Custom
   </Card>
   <Card title="Secure Credential Vault" icon="vault">
     Credentials encrypted with AES-256-GCM, stored only on the agent — never in the SaaS database
@@ -233,14 +233,6 @@ Connections define the target systems your workflows interact with — SSH serve
     No connection-level configuration required — service commands run locally.
 
     **Available Actions:** `os.restartService`, `os.stopService`, `os.startService`, `os.restartOS`
-  </Accordion>
-
-  <Accordion title="Notification" icon="bell">
-    Send notifications via EasyAlert's built-in notification channels (email, SMS, webhook).
-
-    No agent credentials required — notifications are routed through the SaaS.
-
-    **Available Actions:** `notification.sendNotification`
   </Accordion>
 
   <Accordion title="Custom" icon="puzzle-piece">

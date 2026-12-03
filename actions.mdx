@@ -461,24 +461,6 @@ Execute commands and scripts on Windows servers via WinRM (Windows Remote Manage
 
 ---
 
-## Notification
-
-Send notifications through EasyAlert's built-in notification channels without requiring an agent connection.
-
-**Action type:** `notification.sendNotification`
-
-| Parameter | Description | Example |
-|-----------|-------------|---------|
-| **Channel** | Notification channel type | `email`, `sms`, `webhook` |
-| **Recipient** | Target recipient | Email address, phone number, or webhook URL |
-| **Message** | Notification content | `{{incident.title}} has been auto-remediated` |
-
-<Info>
-  Notification actions are routed through the SaaS notification service, not through the agent. This means they work even if all agents are offline.
-</Info>
-
----
-
 ## Using Variables in Actions
 
 Template variables (`{{variable.path}}`) can be used in any action parameter — commands, URLs, message bodies, query strings, and more.
@@ -549,4 +531,3 @@ Deployed by: {{nodes.getDeployInfo.output.bodyParsed.author}}
 | `database.executeQuery` | Database | Yes | query |
 | `winrm.executeCommand` | WinRM | Yes | command |
 | `winrm.executeScript` | WinRM | Yes | script |
-| `notification.sendNotification` | Notification | No | channel, recipient, message |
