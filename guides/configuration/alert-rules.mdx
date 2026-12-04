@@ -173,6 +173,12 @@ Conditions determine when a rule triggers. You can combine conditions using AND/
 | `greater_than` | Numeric greater than | `value greater_than 90` |
 | `less_than` | Numeric less than | `value less_than 10` |
 
+<Note>
+  `matches` uses RE2 syntax (https://github.com/google/re2/wiki/Syntax), case-insensitive, which runs in time
+  linear in the text: a pattern cannot slow alert processing down. Lookarounds (`(?=…)`, `(?!…)`) and backreferences
+  (`\1`) are not supported: a rule with such a pattern cannot be saved, and the error names the problem.
+</Note>
+
 <Tip>
   Use `tags.*` to match on custom tags from your monitoring tools. For example, `tags.customer equals "acme"` matches alerts tagged with customer=acme.
 </Tip>
