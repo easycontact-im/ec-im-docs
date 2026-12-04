@@ -109,7 +109,7 @@ Connections define the target systems your workflows interact with — SSH serve
     | **Base URL** | API base URL | `https://api.example.com` |
     | **Authentication** | **No Auth**, **Bearer Token**, **Basic Auth** or **API Key** | Bearer Token |
     | **Timeout (seconds)** | Request timeout | `30` |
-    | **Verify SSL** | Validate SSL certificate | On |
+    | **Verify SSL** | Kept with the connection; the agent always verifies certificates, whatever it says | On |
     | **Custom Headers** | A JSON object of headers sent with every request (optional) | `{"X-Team": "ops"}` |
 
     **Credentials:** the token, the username and password, or the API key with the header that carries it (delivered to agent vault)
