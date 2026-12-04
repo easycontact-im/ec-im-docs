@@ -62,9 +62,12 @@ The main table displays detailed information about each recurring alert:
 
 | Trend | Icon | Meaning |
 |-------|------|---------|
-| **Increasing** | 🔴 ↑ | Alert firing more frequently |
-| **Stable** | ➖ | No significant change |
-| **Decreasing** | 🟢 ↓ | Alert firing less frequently |
+| **Increasing** | 🔴 ↑ | More than 20% more occurrences in the second half of the period than in the first |
+| **Stable** | ➖ | Within 20% |
+| **Decreasing** | 🟢 ↓ | More than 20% fewer in the second half |
+
+An alert here is an incident title: occurrences of the same title are counted together (title and service, with
+**Group by Service**). The list shows the 100 most frequent.
 
 <Warning>
   Alerts with **Increasing** trends require investigation—they often indicate growing underlying problems.
