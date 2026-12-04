@@ -13,7 +13,7 @@ accountability.
 <CardGroup cols={2}>
   <Card title="Every change" icon="pen">
     Creating, editing and deleting anything (incidents, schedules, policies, integrations, users, roles, settings)
-    through the app or the API.
+    through the app or the API, and every sign-in and sign-out.
   </Card>
   <Card title="Secrets masked" icon="lock">
     The change's content is kept with passwords, tokens, keys and card data masked, so a record shows what changed
@@ -40,7 +40,7 @@ Each record also keeps the request's id, which support can use to find every log
 
 - **Reading** pages and data: only changes are recorded.
 - **Machine traffic**: alerts arriving from your monitoring tools, probes and automation agents.
-- **Sign-in attempts and two-factor steps**: the identity service keeps its own record of these.
+- **Failed sign-ins and two-factor steps**: the identity service keeps its own record of these.
 - **EasyAlert's platform administration** (plans, other organizations). When EasyAlert staff work inside your
   organization, those changes are recorded here like anyone else's.
 
