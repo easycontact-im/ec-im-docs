@@ -213,10 +213,19 @@ Connections define the target systems your workflows interact with — SSH serve
     |-----------|-------------|---------|
     | **Host** | Windows server hostname | `win-server-01.internal` |
     | **Port** | WinRM port | `5985` (HTTP) or `5986` (HTTPS) |
-    | **Use SSL** | Enable HTTPS transport | `true` |
-    | **Auth Method** | Authentication method | `ntlm` |
+    | **Transport** | **NTLM** or **Kerberos** | NTLM |
+    | **Use SSL/TLS** | Enable HTTPS transport | On |
+    | **Validate Server Certificate** | With HTTPS: refuse a listener whose certificate is not trusted (on for new connections; turn off only for a self-signed listener you trust) | On |
+    | **CA Certificate Path** | With validation: a CA file on the agent that signs the listener's certificate (optional) | `/etc/easyalert/winrm-ca.pem` |
 
-    **Credentials:** Username and password delivered to agent vault
+    **Credentials:** Username and password delivered to agent vault. The settings above travel with them: after changing
+    one, re-deliver the credentials.
+
+    <Note>
+      A WinRM connection created before December 2026 has no **Validate Server Certificate** setting and keeps working
+      without validation; the agent logs a warning for it. Open the connection, turn the setting on (with a CA path if
+      the listener's certificate is self-signed) and re-deliver the credentials.
+    </Note>
 
     **Available Actions:** `winrm.executeCommand`, `winrm.executeScript`
   </Accordion>
