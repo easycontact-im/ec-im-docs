@@ -274,26 +274,30 @@ curl -X POST "YOUR_WEBHOOK_URL" \
 
 <AccordionGroup>
   <Accordion title="Alerts not being received">
-    1. Verify webhook URL in Datadog integrations 2. Check that
-    `@webhook-easyalert` is in monitor notification 3. Test the webhook from
-    Datadog UI 4. Review Datadog webhook delivery logs
+    1. Verify webhook URL in Datadog integrations
+    2. Check that `@webhook-easyalert` is in monitor notification
+    3. Test the webhook from Datadog UI
+    4. Review Datadog webhook delivery logs
   </Accordion>
   <Accordion title="Custom fields not becoming tags">
-    1. Verify field is added to webhook payload template 2. Check field name
-    spelling 3. View webhook samples in Easyalert
+    1. Verify field is added to webhook payload template
+    2. Check field name spelling
+    3. View webhook samples in Easyalert
   </Accordion>
   <Accordion title="Empty values">
-    1. Ensure `$VARIABLE` is uppercase 2. Check if the variable is available for
-    the monitor type 3. Some variables may be empty for certain alert types
+    1. Ensure `$VARIABLE` is uppercase
+    2. Check if the variable is available for the monitor type
+    3. Some variables may be empty for certain alert types
   </Accordion>
   <Accordion title="Recovery not resolving incidents">
-    1. Verify monitor sends recovery notifications 2. Check `alertTransition`
-    includes "Recovered" 3. Ensure `alertId` is consistent between alert and
-    recovery
+    1. Verify monitor sends recovery notifications
+    2. Check `alertTransition` includes "Recovered"
+    3. Ensure `alertId` is consistent between alert and recovery
   </Accordion>
   <Accordion title="Tags not appearing">
-    1. Include `$TAGS` in webhook payload 2. Verify tags are set on the monitor
-    or metric 3. Check tag format (should be `key:value`)
+    1. Include `$TAGS` in webhook payload
+    2. Verify tags are set on the monitor or metric
+    3. Check tag format (should be `key:value`)
   </Accordion>
 </AccordionGroup>
 

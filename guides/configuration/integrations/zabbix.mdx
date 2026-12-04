@@ -306,8 +306,10 @@ curl -X POST "YOUR_WEBHOOK_URL" \
 
 <AccordionGroup>
   <Accordion title="Alerts not being received">
-    1. Check if Media Type is active 2. Verify media is added to user 3. Check
-    if Action is enabled 4. Review Zabbix action logs for errors
+    1. Check if Media Type is active
+    2. Verify media is added to user
+    3. Check if Action is enabled
+    4. Review Zabbix action logs for errors
   </Accordion>
   <Accordion title="Tags not coming through">
     1. Verify `event_tags`, `host_tags`, `trigger_tags` are in Parameters 2.
@@ -320,21 +322,24 @@ curl -X POST "YOUR_WEBHOOK_URL" \
     its Easyalert incident.
   </Accordion>
   <Accordion title="Wrong severity mapping">
-    1. Check if Zabbix sends numeric (0-5) or text severity 2. Configure
-    appropriate severity mapping 3. View webhook samples to see actual values
+    1. Check if Zabbix sends numeric (0-5) or text severity
+    2. Configure appropriate severity mapping
+    3. View webhook samples to see actual values
   </Accordion>
   <Accordion title="Recovery events not resolving incidents">
-    1. Verify recovery operations are enabled in Zabbix action 2. Check the
-    `trigger_status` field is included in payload 3. Ensure event_id matches
-    between PROBLEM and OK events
+    1. Verify recovery operations are enabled in Zabbix action
+    2. Check the `trigger_status` field is included in payload
+    3. Ensure event_id matches between PROBLEM and OK events
   </Accordion>
   <Accordion title="Connection refused">
-    1. Check firewall/network settings 2. Verify Zabbix server can reach
-    Easyalert API 3. Test connectivity with curl from Zabbix server
+    1. Check firewall/network settings
+    2. Verify Zabbix server can reach Easyalert API
+    3. Test connectivity with curl from Zabbix server
   </Accordion>
   <Accordion title="401 Unauthorized">
-    1. Verify Webhook URL is correct 2. Check if integration is active in
-    Easyalert 3. Regenerate webhook token if needed
+    1. Verify Webhook URL is correct
+    2. Check if integration is active in Easyalert
+    3. Regenerate webhook token if needed
   </Accordion>
 </AccordionGroup>
 

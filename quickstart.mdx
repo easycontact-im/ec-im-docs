@@ -194,19 +194,22 @@ Not all alerts are equal. Route them intelligently based on:
 
 <CardGroup cols={2}>
   <Card title="Voice Calls" icon="phone">
-    - Text-to-speech incident details - Press 1 to acknowledge, 2 for more info
-    - Automatic retry on no answer - Voicemail fallback
+    - Text-to-speech incident details
+    - Press 1 to acknowledge, 2 to decline
+    - Automatic retries when nobody answers (up to 5 per level)
   </Card>
   <Card title="SMS" icon="message">
-    - Instant delivery worldwide - Reply to acknowledge - Link to incident
-    details - Delivery confirmation
+    - The incident's description, or its title
+    - Reaches any mobile phone, no app needed
   </Card>
   <Card title="Push Notifications" icon="mobile">
-    - Mobile app alerts - Rich content with actions - Acknowledge from
-    notification - Works offline (queued)
+    - Alerts on the EasyAlert mobile app
+    - Open the incident and acknowledge it in the app
   </Card>
   <Card title="Webhooks" icon="webhook">
-    - Slack, Teams, Discord - Custom HTTP endpoints - Full payload customization
+    - Slack and Microsoft Teams
+    - Discord and any HTTP endpoint, through a webhook channel
+    - Full payload customization
     - Template variables
   </Card>
 </CardGroup>
@@ -280,19 +283,25 @@ Not all alerts are equal. Route them intelligently based on:
 
 <CardGroup cols={2}>
   <Card title="Data Protection" icon="shield-halved">
-    - End-to-end encryption in transit - Data encrypted at rest - EU data
-    residency options - Regular security audits
+    - Encryption in transit (TLS)
+    - Data encrypted at rest
+    - Hosted in Istanbul, Türkiye
+    - Regular security audits
   </Card>
   <Card title="Access Control" icon="lock">
-    - Role-based permissions - Two-factor authentication - SSO integration
-    (SAML/OIDC) - Audit logging
+    - Role-based permissions
+    - Two-factor authentication
+    - Audit logging
   </Card>
   <Card title="Compliance" icon="certificate">
-    - SOC 2 Type II - GDPR compliant - ISO 27001 - HIPAA ready
+    - SOC 2 Type II
+    - GDPR compliant
+    - ISO 27001
+    - HIPAA ready
   </Card>
   <Card title="Reliability" icon="server">
-    - 99.99% uptime SLA - Multi-region deployment - Automatic failover - 24/7
-    monitoring
+    - 99.5% monthly availability SLA
+    - Monitored around the clock
   </Card>
 </CardGroup>
 

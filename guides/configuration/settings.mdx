@@ -542,32 +542,41 @@ Use the switch on each channel card to quickly enable or disable:
 
 <AccordionGroup>
   <Accordion title="Test returns error">
-    1. Verify the webhook URL is correct and accessible 2. Check authentication
-    credentials 3. Ensure the payload template is valid JSON 4. Try the request
-    manually with curl to diagnose 5. Check if the endpoint has IP restrictions
+    1. Verify the webhook URL is correct and accessible
+    2. Check authentication credentials
+    3. Ensure the payload template is valid JSON
+    4. Try the request manually with curl to diagnose
+    5. Check if the endpoint has IP restrictions
   </Accordion>
   <Accordion title="Notifications not being sent">
-    1. Verify channel is **Active** 2. Check that the channel is selected in
-    escalation policy levels 3. Ensure the escalation policy is active and
-    assigned 4. Review incident logs for delivery errors
+    1. Verify channel is **Active**
+    2. Check that the channel is selected in escalation policy levels
+    3. Ensure the escalation policy is active and assigned
+    4. Review incident logs for delivery errors
   </Accordion>
   <Accordion title="Payload template errors">
-    1. Validate JSON syntax in the editor 2. Check variable names match exactly
-    (case-sensitive) 3. Ensure filters are applied correctly 4. Test with a
-    minimal template first
+    1. Validate JSON syntax in the editor
+    2. Check variable names match exactly (case-sensitive)
+    3. Ensure filters are applied correctly
+    4. Test with a minimal template first
   </Accordion>
   <Accordion title="Authentication failures">
-    1. Verify credentials are entered correctly 2. Check token hasn't expired 3.
-    Ensure auth type matches endpoint requirements 4. Verify the endpoint
-    expects the header format used
+    1. Verify credentials are entered correctly
+    2. Check token hasn't expired
+    3. Ensure auth type matches endpoint requirements
+    4. Verify the endpoint expects the header format used
   </Accordion>
   <Accordion title="Timeout errors">
-    1. Increase timeout value 2. Check if endpoint is slow or overloaded 3.
-    Verify network connectivity 4. Consider using async webhook if available
+    1. Increase timeout value
+    2. Check if endpoint is slow or overloaded
+    3. Verify network connectivity
+    4. Consider using async webhook if available
   </Accordion>
   <Accordion title="Messages not appearing in Slack/Teams">
-    1. Verify webhook URL is correct 2. Check channel/team permissions 3. Ensure
-    webhook hasn't been revoked 4. Verify payload matches expected format
+    1. Verify webhook URL is correct
+    2. Check channel/team permissions
+    3. Ensure webhook hasn't been revoked
+    4. Verify payload matches expected format
   </Accordion>
 </AccordionGroup>
 

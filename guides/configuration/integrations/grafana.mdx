@@ -79,8 +79,9 @@ For Grafana 7.x and earlier with legacy alerting:
 
 <Steps>
   <Step title="Create Notification Channel">
-    1. Go to **Alerting → Notification channels** 2. Click **Add channel** 3.
-    Select **webhook** as the type
+    1. Go to **Alerting → Notification channels**
+    2. Click **Add channel**
+    3. Select **webhook** as the type
   </Step>
   <Step title="Configure Webhook">
     - **Name**: Easyalert
@@ -314,12 +315,14 @@ curl -X POST "YOUR_WEBHOOK_URL" \
 
 <AccordionGroup>
   <Accordion title="Alerts not being received">
-    1. Test the contact point from Grafana UI 2. Check Grafana server logs for
-    webhook errors 3. Verify network connectivity to Easyalert 4. Ensure
-    notification policy routes to correct contact point
+    1. Test the contact point from Grafana UI
+    2. Check Grafana server logs for webhook errors
+    3. Verify network connectivity to Easyalert
+    4. Ensure notification policy routes to correct contact point
   </Accordion>
   <Accordion title="Labels not becoming tags">
-    1. Check Labels section in alert rule 2. Verify labels are properly defined
+    1. Check Labels section in alert rule
+    2. Verify labels are properly defined
     3. Review webhook samples in Easyalert
   </Accordion>
   <Accordion title="Resolved alerts not working">
@@ -328,13 +331,13 @@ curl -X POST "YOUR_WEBHOOK_URL" \
     proper conditions for resolution
   </Accordion>
   <Accordion title="Missing dashboard links">
-    1. Ensure `externalURL` is configured in Grafana 2. Check Grafana root URL
-    settings
+    1. Ensure `externalURL` is configured in Grafana
+    2. Check Grafana root URL settings
   </Accordion>
   <Accordion title="Legacy vs Unified format issues">
-    1. Check which alerting system is enabled in Grafana 2. Easyalert
-    auto-detects format, but verify payload structure 3. Review webhook samples
-    for actual format being sent
+    1. Check which alerting system is enabled in Grafana
+    2. Easyalert auto-detects format, but verify payload structure
+    3. Review webhook samples for actual format being sent
   </Accordion>
 </AccordionGroup>
 

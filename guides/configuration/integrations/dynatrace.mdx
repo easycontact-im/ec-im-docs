@@ -262,26 +262,32 @@ This allows fine-grained control over which problems reach Easyalert.
 
 <AccordionGroup>
   <Accordion title="Notifications not being received">
-    1. Verify webhook URL in Dynatrace settings 2. Test with "Send test
-    notification" button 3. Check Dynatrace notification logs 4. Verify SSL/TLS
-    settings if using HTTPS 5. Is notification enabled?
+    1. Verify webhook URL in Dynatrace settings
+    2. Test with "Send test notification" button
+    3. Check Dynatrace notification logs
+    4. Verify SSL/TLS settings if using HTTPS
+    5. Is notification enabled?
   </Accordion>
   <Accordion title="Custom fields not becoming tags">
-    1. Verify field is added to template 2. Check field name spelling 3. View
-    webhook samples in Easyalert
+    1. Verify field is added to template
+    2. Check field name spelling
+    3. View webhook samples in Easyalert
   </Accordion>
   <Accordion title="Invalid JSON error">
-    1. Ensure `{ImpactedEntities}` is NOT in quotes 2. Ensure `
-    {ProblemStartTime}` is NOT in quotes 3. Ensure `{ProblemEndTime}` is NOT in
-    quotes 4. Validate JSON syntax
+    1. Ensure `{ImpactedEntities}` is NOT in quotes
+    2. Ensure ` {ProblemStartTime}` is NOT in quotes
+    3. Ensure `{ProblemEndTime}` is NOT in quotes
+    4. Validate JSON syntax
   </Accordion>
   <Accordion title="Resolved problems not closing incidents">
-    1. Ensure `State` field is in payload 2. Check that RESOLVED state is being
-    sent 3. Verify `PID` matches between OPEN and RESOLVED
+    1. Ensure `State` field is in payload
+    2. Check that RESOLVED state is being sent
+    3. Verify `PID` matches between OPEN and RESOLVED
   </Accordion>
   <Accordion title="Missing entity information">
-    1. Include `{ImpactedEntityNames}` in payload 2. Check that problem has
-    entity association 3. Use `{ImpactedEntities}` for detailed JSON
+    1. Include `{ImpactedEntityNames}` in payload
+    2. Check that problem has entity association
+    3. Use `{ImpactedEntities}` for detailed JSON
   </Accordion>
 </AccordionGroup>
 

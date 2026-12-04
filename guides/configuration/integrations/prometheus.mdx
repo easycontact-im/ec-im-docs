@@ -375,27 +375,31 @@ data:
 
 <AccordionGroup>
   <Accordion title="Alerts not being received">
-    1. Check AlertManager logs for webhook errors 2. Verify the webhook URL is
-    accessible from Alertmanager 3. Test connectivity: `curl -X POST
-    YOUR_WEBHOOK_URL -d '{}'` 4. Check firewall rules between Alertmanager and
-    internet 5. Test config with `amtool`
+    1. Check AlertManager logs for webhook errors
+    2. Verify the webhook URL is accessible from Alertmanager
+    3. Test connectivity: `curl -X POST YOUR_WEBHOOK_URL -d '{}'`
+    4. Check firewall rules between Alertmanager and internet
+    5. Test config with `amtool`
   </Accordion>
   <Accordion title="Labels not becoming tags">
-    1. Verify alert rules include required labels 2. Check that labels aren't
-    being dropped by Alertmanager routes 3. Review `group_by` settings
+    1. Verify alert rules include required labels
+    2. Check that labels aren't being dropped by Alertmanager routes
+    3. Review `group_by` settings
   </Accordion>
   <Accordion title="Resolved alerts not clearing incidents">
-    1. Verify `send_resolved: true` in webhook config 2. Check that fingerprint
-    matches between firing and resolved 3. Review Alertmanager routing to ensure
-    resolved alerts reach webhook
+    1. Verify `send_resolved: true` in webhook config
+    2. Check that fingerprint matches between firing and resolved
+    3. Review Alertmanager routing to ensure resolved alerts reach webhook
   </Accordion>
   <Accordion title="Duplicate incidents">
-    1. Check `group_by` configuration 2. Verify fingerprint is consistent 3.
-    Review `group_interval` and `repeat_interval` settings
+    1. Check `group_by` configuration
+    2. Verify fingerprint is consistent
+    3. Review `group_interval` and `repeat_interval` settings
   </Accordion>
   <Accordion title="Connection refused">
-    1. Check firewall/network settings 2. Verify AlertManager can reach
-    Easyalert API 3. Test URL access from AlertManager server
+    1. Check firewall/network settings
+    2. Verify AlertManager can reach Easyalert API
+    3. Test URL access from AlertManager server
   </Accordion>
 </AccordionGroup>
 
