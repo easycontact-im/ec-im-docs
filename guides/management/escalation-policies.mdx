@@ -176,14 +176,14 @@ Choose how targets are notified:
 
 ### Notification Channels
 
-Select which channels to use for notifications:
+Each level reaches its targets through the channels you tick:
 
 | Channel | Description | Best For |
 |---------|-------------|----------|
+| **Push** | A notification on the EasyAlert mobile app | Responders who carry the app |
 | **Call** | Phone call with retry support | Urgent, must reach someone |
 | **SMS** | Text message | Quick notifications |
 | **Email** | Email notification | Detailed information, audit trail |
-| **Webhook** | Integration notifications | Slack, Teams, custom systems |
 
 <Info>
   Multiple channels can be enabled simultaneously. All selected channels fire in parallel for each target.
@@ -214,13 +214,11 @@ When **Call** is enabled, configure retry behavior:
   ```
 </Accordion>
 
-### Webhook Selection
+### Team Channels
 
-When **Webhook** is enabled:
-
-- Select specific webhooks from your configured integrations
-- If none selected: All tenant webhooks are triggered
-- Webhooks receive full incident details and escalation context
+A level can also post the incident to the Slack, Microsoft Teams and webhook channels set up under **Settings**. Pick
+them by name in the level; each picked channel receives the incident with its escalation context once, when the level
+starts. Picking none posts to none.
 
 ---
 
