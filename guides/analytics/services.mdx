@@ -32,30 +32,29 @@ Four metrics provide an overview of service health:
 | Metric | Description |
 |--------|-------------|
 | **Avg Health Score** | Average health score across all services |
-| **Healthy Services** | Services with health score ≥ 80 |
-| **Degraded Services** | Services with health score 50-79 |
-| **Critical Services** | Services with health score < 50 |
+| **Healthy Services** | Services with health score ≥ 90 |
+| **Degraded Services** | Services with health score 70-89 |
+| **Critical Services** | Services with health score < 70 |
 
 ---
 
 ## Health Score Calculation
 
-The health score (0-100) combines multiple factors:
+The health score (0-100) is computed over the selected period from three parts:
 
-| Factor | Weight | Description |
-|--------|--------|-------------|
-| Uptime | 40% | Percentage of time without incidents |
-| Incident Count | 30% | Lower is better |
-| MTTR | 20% | Faster resolution improves score |
-| Severity Mix | 10% | Critical incidents have more impact |
+| Factor | Weight | How it is scored |
+|--------|--------|------------------|
+| Uptime | 40% | The share of the period with no open incident on the service (overlapping incidents counted once) |
+| MTTR | 30% | 100, minus 10 points per hour of average time to resolve (0 at 10 hours) |
+| Incident Count | 30% | 100, minus 5 points per incident (0 at 20 incidents) |
 
 ### Health Status Levels
 
 | Status | Score Range | Badge Color | Meaning |
 |--------|-------------|-------------|---------|
-| **Healthy** | 80-100 | 🟢 Green | Service is performing well |
-| **Degraded** | 50-79 | 🟡 Amber | Service needs attention |
-| **Critical** | 0-49 | 🔴 Red | Service requires immediate action |
+| **Healthy** | 90-100 | 🟢 Green | Service is performing well |
+| **Degraded** | 70-89 | 🟡 Amber | Service needs attention |
+| **Critical** | 0-69 | 🔴 Red | Service requires immediate action |
 
 ---
 
