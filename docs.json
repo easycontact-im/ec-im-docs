@@ -1,13 +1,5 @@
 {
-  "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
   "name": "EasyAlert",
-  "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
-  },
-  "favicon": "/favicon.svg",
   "navigation": {
     "tabs": [
       {
@@ -100,6 +92,10 @@
       }
     ]
   },
+  "api": {
+    "tab": "API Reference",
+    "group": "Endpoints"
+  },
   "navbar": {
     "links": [
       {
@@ -113,25 +109,9 @@
       "href": "https://app.easyalert.io"
     }
   },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
-  },
   "footer": {
     "socials": {
       "linkedin": "https://www.linkedin.com/company/easycontact-ai/"
     }
-  },
-  "logo": {
-    "light": "/images/logo-light.png",
-    "dark": "/images/logo-dark.png"
   }
 }

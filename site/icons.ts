@@ -1,0 +1,172 @@
+/**
+ * Icons (EA-262). The pages name Font Awesome icons (Mintlify's set); the site draws Lucide's (lucide-static, the set
+ * ec-im-landing uses through lucide-react), inlined as SVG at build time: no icon font, no CDN. A page naming an icon
+ * this table does not map stops the build. A single letter (`icon="z"`) is drawn as that letter in a badge.
+ */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+
+/** Font Awesome name → Lucide name (https://lucide.dev/icons/) */
+export const ICONS: Record<string, string> = {
+  a: '', d: '', n: '', z: '',
+  'arrow-down-1-9': 'arrow-down-1-0',
+  'arrow-down-to-bracket': 'download',
+  'arrow-right-from-bracket': 'log-out',
+  'arrow-up': 'arrow-up',
+  'arrow-up-right-dots': 'trending-up',
+  'arrows-rotate': 'refresh-cw',
+  'arrows-split-up-and-left': 'split',
+  'arrows-up-down': 'arrow-up-down',
+  ban: 'ban',
+  bell: 'bell',
+  'bell-slash': 'bell-off',
+  bolt: 'zap',
+  book: 'book-open',
+  braces: 'braces',
+  brain: 'brain',
+  briefcase: 'briefcase',
+  bug: 'bug',
+  building: 'building-2',
+  bullseye: 'target',
+  calendar: 'calendar',
+  'calendar-check': 'calendar-check',
+  'calendar-days': 'calendar-days',
+  'calendar-xmark': 'calendar-x',
+  certificate: 'badge-check',
+  'chart-bar': 'chart-column',
+  'chart-line': 'chart-line',
+  'chart-mixed': 'chart-no-axes-combined',
+  'check-circle': 'circle-check',
+  'check-double': 'check-check',
+  'circle-info': 'info',
+  'circle-pause': 'circle-pause',
+  'circle-stop': 'circle-stop',
+  'circle-xmark': 'circle-x',
+  'clipboard-list': 'clipboard-list',
+  clock: 'clock',
+  'clock-rotate-left': 'history',
+  clone: 'copy',
+  code: 'code',
+  'code-branch': 'git-branch',
+  comment: 'message-circle',
+  database: 'database',
+  dharmachakra: 'ship-wheel',
+  'diagram-project': 'workflow',
+  dog: 'dog',
+  'earth-americas': 'earth',
+  envelope: 'mail',
+  'exclamation-triangle': 'triangle-alert',
+  eye: 'eye',
+  'file-code': 'file-code',
+  'file-export': 'file-output',
+  'file-lines': 'file-text',
+  'file-pdf': 'file-text',
+  filter: 'filter',
+  fingerprint: 'fingerprint',
+  fire: 'flame',
+  gauge: 'gauge',
+  'gauge-high': 'gauge',
+  gear: 'settings',
+  gears: 'cog',
+  globe: 'globe',
+  grip: 'grip',
+  'grid-2': 'layout-grid',
+  'grid-2-plus': 'layout-grid',
+  'hand-pointer': 'pointer',
+  'hand-sparkles': 'sparkles',
+  hashtag: 'hash',
+  'hat-wizard': 'wand-sparkles',
+  headset: 'headset',
+  'heart-crack': 'heart-crack',
+  'heart-pulse': 'heart-pulse',
+  hourglass: 'hourglass',
+  'hourglass-end': 'hourglass',
+  'hourglass-half': 'hourglass',
+  key: 'key-round',
+  'layer-group': 'layers',
+  'list-check': 'list-checks',
+  'list-ol': 'list-ordered',
+  lock: 'lock',
+  'lock-open': 'lock-open',
+  'magnifying-glass': 'search',
+  'magnifying-glass-chart': 'search',
+  message: 'message-square',
+  mobile: 'smartphone',
+  moon: 'moon',
+  'network-wired': 'network',
+  pen: 'pen',
+  'people-group': 'users',
+  phone: 'phone',
+  plug: 'plug',
+  plus: 'plus',
+  'puzzle-piece': 'puzzle',
+  repeat: 'repeat',
+  'right-left': 'arrow-left-right',
+  robot: 'bot',
+  rocket: 'rocket',
+  rotate: 'rotate-cw',
+  'rotate-right': 'rotate-cw',
+  route: 'route',
+  'scale-balanced': 'scale',
+  seedling: 'sprout',
+  server: 'server',
+  'shield-check': 'shield-check',
+  'shield-halved': 'shield',
+  'signal-stream': 'radio',
+  sitemap: 'network',
+  spinner: 'loader',
+  stairs: 'chart-bar-increasing',
+  tag: 'tag',
+  tags: 'tags',
+  terminal: 'terminal',
+  ticket: 'ticket',
+  'tower-broadcast': 'radio-tower',
+  trash: 'trash-2',
+  'triangle-exclamation': 'triangle-alert',
+  'up-right-and-down-left-from-center': 'maximize-2',
+  'user-check': 'user-check',
+  'user-clock': 'user-round-cog',
+  'user-gear': 'user-cog',
+  'user-xmark': 'user-x',
+  users: 'users',
+  vault: 'vault',
+  vial: 'test-tube',
+  'volume-xmark': 'volume-x',
+  'wand-magic-sparkles': 'wand-sparkles',
+  webhook: 'webhook',
+  wifi: 'wifi',
+  windows: 'monitor',
+  // the callouts' own icons
+  info: 'info',
+  lightbulb: 'lightbulb',
+  'circle-alert': 'circle-alert',
+  copy: 'copy',
+  check: 'check',
+  sun: 'sun',
+  search: 'search',
+  menu: 'menu',
+  'chevron-right': 'chevron-right',
+  'arrow-left': 'arrow-left',
+  'arrow-right': 'arrow-right',
+};
+
+const ICON_DIR = join(dirname(createRequire(import.meta.url).resolve('lucide-static/package.json')), 'icons');
+const cache = new Map<string, string>();
+
+export class UnknownIconError extends Error {}
+
+/** The icon as inline SVG (aria-hidden), a letter badge for a single letter */
+export function icon(name: string, className = 'icon'): string {
+  if (/^[a-z]$/.test(name)) return `<span class="${className} icon-letter" aria-hidden="true">${name.toUpperCase()}</span>`;
+  const lucide = ICONS[name];
+  if (!lucide) throw new UnknownIconError(`no Lucide icon is mapped for "${name}" (site/icons.ts)`);
+  let svg = cache.get(lucide);
+  if (svg === undefined) {
+    svg = readFileSync(join(ICON_DIR, `${lucide}.svg`), 'utf8')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .trim();
+    cache.set(lucide, svg);
+  }
+  return svg.replace('<svg', `<svg aria-hidden="true" focusable="false"`).replace(/class="[^"]*"/, `class="${className}"`);
+}

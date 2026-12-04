@@ -1,0 +1,6 @@
+{
+ "_comment": "Findings per file::rule that existed before EA-26 reached zero. Only goes down: `node scripts/quality-ratchet.mjs lower`. Never edit a count up.",
+ "eslint": {},
+ "tsc": {},
+ "english": {}
+}

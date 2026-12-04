@@ -1,0 +1,5 @@
+# EA-262: the image builds its own dependencies and site
+node_modules
+dist
+coverage
+.git

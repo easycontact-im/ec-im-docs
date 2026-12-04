@@ -1,0 +1,48 @@
+{
+  "name": "ec-im-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "docs.easyalert.io: EasyAlert's documentation, built by its own static site generator (EA-262)",
+  "scripts": {
+    "build": "node --disable-warning=ExperimentalWarning site/build.ts",
+    "serve": "node site/serve.ts",
+    "check:quality": "node scripts/quality-ratchet.mjs check",
+    "check:english": "node scripts/check-english.mjs",
+    "check": "npm run check:quality && npm run test",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "geist": "1.9.2",
+    "lucide-static": "1.87.0",
+    "markdown-it": "15.0.3",
+    "shiki": "4.6.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.1",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.1"
+  },
+  "easyalertQuality": {
+    "roots": [
+      "site",
+      "scripts",
+      "docs.json",
+      "vitest.config.ts",
+      "eslint.config.js"
+    ],
+    "tsc": [
+      "npx",
+      "tsc",
+      "--noEmit",
+      "--pretty",
+      "false"
+    ]
+  }
+}
