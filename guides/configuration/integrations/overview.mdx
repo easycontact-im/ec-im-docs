@@ -465,10 +465,10 @@ Trigger Escalation
 
 ## Rate Limits
 
-| Limit               | Value             |
-| ------------------- | ----------------- |
-| Requests per minute | 1,000 per webhook |
-| Payload size        | 1 MB maximum      |
+| Limit               | Value                                   |
+| ------------------- | --------------------------------------- |
+| Requests per minute | 1,000 per integration (its webhook URL) |
+| Payload             | One JSON object per request             |
 
 <Warning>
   Exceeding rate limits returns HTTP 429. Implement backoff in your monitoring
