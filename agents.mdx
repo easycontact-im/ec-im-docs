@@ -10,7 +10,7 @@ Automation agents are lightweight Python processes that run on your infrastructu
 
 <CardGroup cols={2}>
   <Card title="Runs Anywhere" icon="server">
-    Deploy on any Linux server via Docker, systemd, or the one-line installer. Supports Ubuntu, Debian, and Alpine.
+    One command installs it as a systemd service on Ubuntu 22.04+ or Debian 12+, from a release EasyAlert signs.
   </Card>
   <Card title="Encrypted Vault" icon="vault">
     Credentials are stored locally in an AES-256-GCM encrypted vault file. They never leave the agent or reach the SaaS database.
@@ -70,72 +70,47 @@ Wait for in-flight jobs (30s grace) → Send offline notification
 
 ## Installing an Agent
 
-<Tabs>
-  <Tab title="Quick Install (Ubuntu/Debian)">
-    The one-line installer downloads the agent, creates a systemd service, and starts it automatically:
+After you create an agent, **Automation > Agents** shows its install command with the agent's key filled in. Run it as
+root on the server:
 
-    ```bash
-    curl -fsSL https://github.com/easycontact-im/ec-im-agent/releases/latest/download/install.sh | \
-      AGENT_API_URL=https://api.easyalert.io \
-      AGENT_API_KEY=ea_agent_xxxxx \
-      AGENT_NAME=prod-eu-west-1 \
-      bash
-    ```
+```bash
+curl -fsSL https://api.easyalert.io/api/v1/public/agent/install.sh | sudo bash -s --   --api-url https://api.easyalert.io   --api-key 'ea_agent_xxxxx'   --agent-name 'prod-eu-west-1'
+```
 
-    After installation, manage the agent with systemd:
+The installer comes from EasyAlert and so does the agent: nothing is downloaded from GitHub or a container registry.
+Before it installs anything it checks the release's SHA-256 checksum and its Ed25519 signature, then installs the
+agent's dependencies pinned to their hashes. It needs Ubuntu 22.04+ or Debian 12+ (OpenSSL 3, for the signature
+check) and creates a system user, `easyalert`, that the service runs as.
 
-    ```bash
-    sudo systemctl status easyalert-agent   # Check status
-    sudo systemctl restart easyalert-agent  # Restart
-    sudo journalctl -u easyalert-agent -f   # View logs
-    ```
+| Option | Meaning |
+|--------|---------|
+| `--api-key` | The agent's key (required) |
+| `--api-url` | The EasyAlert API (default: the one that served the script) |
+| `--agent-name` | The name shown in EasyAlert (default: the host name) |
+| `--version X.Y.Z` | A specific release (default: the latest) |
+| `--install-dir` | Where releases go (default: `/opt/easyalert/agent`) |
+| `--uninstall` | Remove the agent, its service and its data |
 
-    **Post-install paths:**
+Manage the service with systemd:
 
-    | Path | Purpose |
-    |------|---------|
-    | `/opt/easyalert/agent/` | Application files |
-    | `/etc/easyalert/agent.env` | Environment configuration |
-    | `/var/lib/easyalert/` | Vault data directory |
-  </Tab>
-  <Tab title="Docker">
-    ```bash
-    docker run -d \
-      --name easyalert-agent \
-      --restart unless-stopped \
-      -e AGENT_API_URL=https://api.easyalert.io \
-      -e AGENT_API_KEY=ea_agent_xxxxx \
-      -e AGENT_NAME=prod-eu-west-1 \
-      -v easyalert-vault:/root/.easyalert \
-      easyalert/agent:latest
-    ```
+```bash
+sudo systemctl status easyalert-agent   # status
+sudo systemctl restart easyalert-agent  # restart
+sudo journalctl -u easyalert-agent -f   # logs
+```
 
-    <Tip>
-      Mount a named volume for `/root/.easyalert` to persist the encrypted credential vault across container restarts.
-    </Tip>
-  </Tab>
-  <Tab title="Manual">
-    For environments without Docker or systemd:
+| Path | Purpose |
+|------|---------|
+| `/opt/easyalert/agent/releases/<version>` | Each installed release |
+| `/opt/easyalert/agent/current` | The release that runs (a link; an upgrade switches it) |
+| `/etc/easyalert/agent.env` | Settings (the variables below) |
+| `/var/lib/easyalert/vault.json` | The encrypted credential vault |
 
-    ```bash
-    # Install uv (Python package manager)
-    curl -LsSf https://astral.sh/uv/install.sh | sh
+To remove the agent:
 
-    # Clone and install
-    git clone https://github.com/easycontact-im/ec-im-agent.git
-    cd ec-im-agent
-    uv sync
-
-    # Configure
-    export AGENT_API_URL=https://api.easyalert.io
-    export AGENT_API_KEY=ea_agent_xxxxx
-    export AGENT_NAME=prod-eu-west-1
-
-    # Run
-    uv run python main.py
-    ```
-  </Tab>
-</Tabs>
+```bash
+curl -fsSL https://api.easyalert.io/api/v1/public/agent/install.sh | sudo bash -s -- --uninstall
+```
 
 ---
 
@@ -151,7 +126,7 @@ Wait for in-flight jobs (30s grace) → Send offline notification
 | `MAX_CONCURRENT_JOBS` | Maximum parallel job executions (1–50) | `5` |
 | `ADMIN_PORT` | Local admin server port | `9191` |
 | `ADMIN_TOKEN` | Bearer token for local admin API | auto-generated |
-| `VAULT_PATH` | Encrypted vault file location | `~/.easyalert/vault.json` |
+| `VAULT_PATH` | Encrypted vault file location | `/var/lib/easyalert/vault.json` (installed service) |
 | `LOG_LEVEL` | Logging level (DEBUG/INFO/WARNING/ERROR) | `INFO` |
 | `ALLOW_PRIVATE_NETWORK` | Allow HTTP executor to access private IPs | `false` |
 | `ALLOW_OS_RESTART` | Allow OS service executor to restart the system | `false` |
@@ -166,7 +141,6 @@ Wait for in-flight jobs (30s grace) → Send offline notification
 |--------|-------------|
 | **Online** | Agent is sending heartbeats and accepting jobs |
 | **Offline** | No heartbeat received in the last 90 seconds |
-| **Degraded** | Agent is online but reporting errors or high failure rate |
 
 ### Health Score (0–100)
 
@@ -174,8 +148,8 @@ The health score determines job dispatch priority. It is calculated from two com
 
 | Component | Weight | Calculation |
 |-----------|--------|-------------|
-| **Heartbeat** | 50 points | Full points if last heartbeat < 60s ago, decays linearly to 0 at 90s |
-| **Job Success Rate** | 50 points | `(successful_jobs / total_jobs) × 50` over the last hour |
+| **Heartbeat** | 50 points | Full points if the last heartbeat is under 30 seconds old, then linearly down to 0 at 90 seconds |
+| **Job Success Rate** | 50 points | `(successful jobs / all jobs) × 50` over the agent's whole history; an agent with no jobs yet gets 25 |
 
 <Info>
   When dispatching a job, the engine selects the agent with the highest health score in the assigned pool. If all agents in the pool are offline, the job remains pending until an agent comes online.
@@ -246,23 +220,30 @@ Deleting an agent removes it permanently. Any pending jobs assigned to the agent
 
 ## Upgrading
 
-### Quick Install (systemd)
+Agents upgrade themselves; you approve the version.
 
-Re-run the install script. It is idempotent — it upgrades the agent binary while preserving your configuration and vault:
+<Steps>
+  <Step title="A new release is available">
+    When EasyAlert publishes a newer agent release, the agent's row on **Automation > Agents** shows **X.Y.Z available**.
+  </Step>
+  <Step title="Approve it">
+    Open the agent's menu, choose **Upgrade**, pick the release and approve. Approving needs the permission to upgrade agents
+    (tenant admins have it).
+  </Step>
+  <Step title="The agent installs it">
+    On its next heartbeat the agent downloads the release from EasyAlert, checks its checksum and signature, installs it
+    next to the running one and restarts on it. The row shows **Upgrading to X.Y.Z**, then the new version.
+  </Step>
+</Steps>
 
-```bash
-curl -fsSL https://github.com/easycontact-im/ec-im-agent/releases/latest/download/install.sh | bash
-```
+If the new release does not start, the agent goes back to the previous one by itself and the row shows **Rolled back
+from X.Y.Z** with the reason; a failed install shows **Upgrade to X.Y.Z failed**. A failed version is not retried on its
+own: approve it again to retry. A pending upgrade can be cancelled from the same menu.
 
-### Docker
-
-Pull the latest image and recreate the container:
-
-```bash
-docker pull easyalert/agent:latest
-docker stop easyalert-agent && docker rm easyalert-agent
-# Re-run your docker run command with the same volume mount
-```
+<Warning>
+  A security release has a deadline. After it passes, every agent older than that release upgrades to it without
+  waiting for approval.
+</Warning>
 
 ---
 
@@ -295,7 +276,7 @@ docker stop easyalert-agent && docker rm easyalert-agent
     **Cause:** Agent is not sending heartbeats to the SaaS API.
 
     **Steps:**
-    1. Check if the agent process is running: `sudo systemctl status easyalert-agent` or `docker ps`
+    1. Check if the agent process is running: `sudo systemctl status easyalert-agent`
     2. Check logs for connection errors: `sudo journalctl -u easyalert-agent -f`
     3. Verify `AGENT_API_URL` is reachable from the agent host
     4. Check for firewall rules blocking outbound HTTPS (port 443)
