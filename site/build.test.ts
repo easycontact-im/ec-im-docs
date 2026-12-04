@@ -80,6 +80,21 @@ describe('build', () => {
     expect(existsSync(join(root, 'dist'))).toBe(false);
   });
 
+  it('answers a moved address with its new page, and checks where it goes', async () => {
+    const root = site({ index: INDEX, 'guides/teams': TEAMS }, { ...NAV, redirects: [{ source: '/teams', destination: '/guides/teams' }] });
+    expect(await build(root, join(root, 'dist'))).toEqual({ pages: 2, errors: [] });
+    const moved = readFileSync(join(root, 'dist', 'teams.html'), 'utf8');
+    expect(moved).toContain('<meta http-equiv="refresh" content="0; url=/guides/teams">');
+    expect(moved).toContain('<link rel="canonical" href="https://docs.easyalert.io/guides/teams">');
+
+    const bad = site({ index: INDEX, 'guides/teams': TEAMS }, { ...NAV, redirects: [{ source: '/guides/teams', destination: '/nowhere' }, { source: 'x', destination: '/' }] });
+    expect((await build(bad, join(bad, 'dist'))).errors).toEqual([
+      'docs.json redirect: /guides/teams is a page',
+      'docs.json redirect: "x" is not an address',
+      'broken link: docs.json redirects → /nowhere (no such page)',
+    ]);
+  });
+
   it('refuses a page without a title', async () => {
     const root = site({ index: '# no frontmatter', 'guides/teams': TEAMS }, NAV);
     expect((await build(root, join(root, 'dist'))).errors).toEqual(['index.mdx:1: the frontmatter has no title']);

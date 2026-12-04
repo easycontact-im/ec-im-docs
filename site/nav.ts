@@ -10,6 +10,8 @@ export interface SiteConfig {
   navbar?: { links?: { label: string; href: string }[]; primary?: { label: string; href: string } };
   footer?: { socials?: Record<string, string> };
   api?: { tab: string; group: string };
+  /** old addresses that moved: each source answers with its destination */
+  redirects?: { source: string; destination: string }[];
 }
 
 export interface NavPage {

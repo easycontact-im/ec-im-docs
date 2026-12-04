@@ -18,7 +18,7 @@ import { fileOf, readNavigation, urlOf, neighbours, type SiteConfig } from './na
 import { brokenLinks, type PageLinks, type Target } from './links.ts';
 import { entriesOf, type SearchEntry } from './search.ts';
 import { operations } from './openapi.ts';
-import { layout, notFound, SITE_URL, type PageView } from './template.ts';
+import { layout, notFound, redirect, SITE_URL, type PageView } from './template.ts';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'coverage', 'snippets', 'site', 'scripts', '.git']);
@@ -115,6 +115,12 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
   const files = new Set(['images', 'assets'].flatMap((d) => staticFiles(join(root, d), `/${d}`)));
   const pageLinks: PageLinks[] = [...rendered].map(([path, r]) => ({ path, links: r.links }));
   const targets: Target[] = [...rendered].map(([path, r]) => ({ url: urlOf(path), ids: new Set(r.headings.map((h) => h.id).concat(idsOf(r.html))) }));
+  const redirects = config.redirects ?? [];
+  for (const r of redirects) {
+    if (!/^\/[a-z0-9][a-z0-9/-]*$/.test(r.source)) errors.push(`docs.json redirect: "${r.source}" is not an address`);
+    else if (listed.has(r.source.slice(1))) errors.push(`docs.json redirect: ${r.source} is a page`);
+  }
+  pageLinks.push({ path: 'docs.json redirects', links: redirects.map((r) => r.destination) });
   errors.push(...brokenLinks(pageLinks, targets, files).map((b) => `broken link: ${b}`));
   if (errors.length) return { pages: 0, errors };
 
@@ -140,6 +146,11 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, layout(view, nav, config, titles));
     search.push(...entriesOf(r.title, page.url, r.html));
+  }
+  for (const r of redirects) {
+    const target = join(out, fileOf(r.source.slice(1)));
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, redirect(r.destination));
   }
   writeFileSync(join(out, '404.html'), notFound(config));
   writeFileSync(join(out, 'search-index.json'), JSON.stringify(search));

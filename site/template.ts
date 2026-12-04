@@ -108,6 +108,15 @@ export function layout(page: PageView, nav: Navigation, config: SiteConfig, titl
 `;
 }
 
+/** An address that moved (docs.json redirects): an immediate refresh, which search engines take as a permanent move */
+export function redirect(destination: string): string {
+  const to = escapeHtml(destination);
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="${SITE_URL}${to}"><meta http-equiv="refresh" content="0; url=${to}"><meta name="robots" content="noindex"></head>
+<body><p>This page moved to <a href="${to}">${to}</a>.</p></body></html>
+`;
+}
+
 export function notFound(config: SiteConfig): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

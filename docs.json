@@ -25,12 +25,6 @@
             ]
           },
           {
-            "group": "Synthetics",
-            "pages": [
-              "uptime-monitoring"
-            ]
-          },
-          {
             "group": "Management",
             "pages": [
               "guides/management/teams",
@@ -113,5 +107,11 @@
     "socials": {
       "linkedin": "https://www.linkedin.com/company/easycontact-ai/"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/uptime-monitoring",
+      "destination": "/guides/synthetics/uptime"
+    }
+  ]
 }
