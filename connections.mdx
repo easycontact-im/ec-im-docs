@@ -93,9 +93,10 @@ Connections define the target systems your workflows interact with — SSH serve
     | **Host** | Hostname or IP address | `web-01.prod.internal` |
     | **Port** | SSH port | `22` |
     | **Username** | SSH username | `deploy` |
-    | **Auth Method** | `password` or `privateKey` | `privateKey` |
+    | **Auth Method** | **Password** or **SSH Key** | SSH Key |
+    | **Strict Host Key Checking** | Refuse a host whose key is not in the agent's known hosts (on by default; turn it off only for a host you trust) | On |
 
-    **Credentials:** Password or SSH private key (delivered to agent vault)
+    **Credentials:** Password, or the private key in PEM form (delivered to agent vault)
 
     **Available Actions:** `ssh.executeCommand`, `ssh.executeScript`
   </Accordion>
@@ -106,11 +107,12 @@ Connections define the target systems your workflows interact with — SSH serve
     | Parameter | Description | Example |
     |-----------|-------------|---------|
     | **Base URL** | API base URL | `https://api.example.com` |
-    | **Auth Type** | `none`, `basic`, `bearer`, or `apiKey` | `bearer` |
-    | **Timeout** | Request timeout in seconds | `30` |
-    | **Verify SSL** | Validate SSL certificate | `true` |
+    | **Authentication** | **No Auth**, **Bearer Token**, **Basic Auth** or **API Key** | Bearer Token |
+    | **Timeout (seconds)** | Request timeout | `30` |
+    | **Verify SSL** | Validate SSL certificate | On |
+    | **Custom Headers** | A JSON object of headers sent with every request (optional) | `{"X-Team": "ops"}` |
 
-    **Credentials:** API token, username/password, or API key (depending on auth type)
+    **Credentials:** the token, the username and password, or the API key with the header that carries it (delivered to agent vault)
 
     **Available Actions:** `http.request`
 
@@ -124,11 +126,11 @@ Connections define the target systems your workflows interact with — SSH serve
 
     | Parameter | Description | Example |
     |-----------|-------------|---------|
-    | **Context** | kubectl context name | `prod-eu-west` |
+    | **Context** | The kubeconfig context to use (optional: its current context otherwise) | `prod-eu-west` |
     | **Namespace** | Default namespace | `default` |
-    | **Kubeconfig Path** | Path to kubeconfig on the agent | `/home/deploy/.kube/config` |
 
-    **Credentials:** Kubeconfig file or service account token (delivered to agent vault)
+    **Credentials:** the kubeconfig's content, delivered to the agent's encrypted vault. The agent writes it to a private
+    temporary file only while an action runs; no kubeconfig path on the agent is used.
 
     **Available Actions:** `kubernetes.restartDeployment`, `kubernetes.scaleDeployment`, `kubernetes.deletePod`, `kubernetes.rollbackDeployment`, `kubernetes.getLogs`
   </Accordion>
