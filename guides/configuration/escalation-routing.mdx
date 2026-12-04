@@ -168,6 +168,12 @@ Conditions determine when a routing rule triggers. Each condition compares an ev
 | `greater_than` | Numeric greater than | `extra.errorCount greater_than 100` |
 | `less_than` | Numeric less than | `extra.responseTime less_than 5000` |
 
+<Note>
+  `regex` uses RE2 syntax (https://github.com/google/re2/wiki/Syntax), case-insensitive. Lookarounds and
+  backreferences (`\1`) are not supported: a rule with such a pattern cannot be saved, and the error names the
+  problem.
+</Note>
+
 ### Condition Logic
 
 <Tabs>
