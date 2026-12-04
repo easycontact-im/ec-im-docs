@@ -143,12 +143,21 @@ In **Section 3: Add annotations and labels**, add labels for routing:
 
 ## Severity Mapping
 
+The alert's `severity` label decides (the same reading as Prometheus labels):
+
 | Grafana Severity | Easyalert Severity |
 | ---------------- | ------------------ |
 | critical         | Critical           |
 | error            | High               |
 | warning          | Warning            |
 | info             | Info               |
+| `high`, `crit`, `fatal`, `emergency`, `p1`, `sev1` | Critical |
+| `major`, `medium`, `p2`, `sev2` | High |
+| `minor`, `average`, `low`, `p3`, `sev3` | Warning |
+| `notice`, `p4`, `p5` | Info |
+| any other value, or no `severity` label | Warning |
+
+The value is read without regard to case. A resolved alert is `ok` whatever its label says.
 
 ### Legacy State Mapping
 

@@ -133,17 +133,13 @@ Datadog provides these variables for webhooks:
 | warning            | Warning            |
 | info               | Info               |
 
-### Priority Mapping
+A `success` alert type is a recovery (`ok`). Without a known alert type, a `low` priority gives Info and anything else
+Warning.
 
-If you use Datadog priorities:
+### Priority
 
-| Datadog Priority | Easyalert Severity |
-| ---------------- | ------------------ |
-| P1               | Critical           |
-| P2               | High               |
-| P3               | Warning            |
-| P4               | Info               |
-| P5               | Info               |
+The monitor's priority does not change the severity. It is kept as the incident's priority: `P1` (or `high`) is high,
+`P2` (or `medium`) medium, any other value as sent.
 
 ---
 

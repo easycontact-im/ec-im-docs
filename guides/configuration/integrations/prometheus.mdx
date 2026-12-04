@@ -134,12 +134,21 @@ Easyalert automatically maps Alertmanager fields:
 
 ## Severity Mapping
 
-| Prometheus Label | Easyalert Severity |
+The alert's `severity` label decides:
+
+| `severity` label | Easyalert Severity |
 | ---------------- | ------------------ |
 | `critical`       | `critical`         |
 | `error`          | `high`             |
 | `warning`        | `warning`          |
 | `info`           | `info`             |
+| `high`, `crit`, `fatal`, `emergency`, `p1`, `sev1` | `critical` |
+| `major`, `medium`, `p2`, `sev2` | `high` |
+| `minor`, `average`, `low`, `p3`, `sev3` | `warning` |
+| `notice`, `p4`, `p5` | `info` |
+| any other value, or no `severity` label | `warning` |
+
+The value is read without regard to case. A resolved alert is `ok` whatever its label says.
 
 ---
 
