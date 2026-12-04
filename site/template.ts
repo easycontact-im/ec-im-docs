@@ -74,14 +74,14 @@ export function layout(page: PageView, nav: Navigation, config: SiteConfig, titl
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="top">
+<header class="top"><div class="top-inner">
   <button type="button" class="icon-button menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">${icon('menu')}</button>
-  <a class="logo" href="/" aria-label="${escapeHtml(config.name)} Docs home"><img class="logo-light" src="/images/logo-light.png" alt="" width="120" height="25"><img class="logo-dark" src="/images/logo-dark.png" alt="" width="120" height="25"><span class="logo-docs">Docs</span></a>
+  <a class="logo" href="/" aria-label="${escapeHtml(config.name)} Docs home"><img class="logo-light" src="/images/logo-light.png" alt="" width="120" height="25"><img class="logo-dark" src="/images/logo-dark.png" alt="" width="120" height="25"></a>
   <nav class="tabs-nav" aria-label="Sections">${tabs}</nav>
   <button type="button" class="search-button" data-search-open aria-haspopup="dialog">${icon('search')}<span>Search</span><kbd>/</kbd></button>
   <button type="button" class="icon-button" data-theme-toggle aria-label="Switch theme">${icon('moon', 'icon theme-dark')}${icon('sun', 'icon theme-light')}</button>
   ${links}${primary}
-</header>
+</div></header>
 <div class="layout">
   <nav class="sidebar" id="sidebar" aria-label="${escapeHtml(page.tab)}"><div class="sidebar-tabs">${tabs}</div>${sidebar}</nav>
   <main id="content" tabindex="-1">
