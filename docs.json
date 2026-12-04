@@ -110,7 +110,7 @@
     "primary": {
       "type": "button",
       "label": "Dashboard",
-      "href": "https://admin.easyalert.io"
+      "href": "https://app.easyalert.io"
     }
   },
   "contextual": {

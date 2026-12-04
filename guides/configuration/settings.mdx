@@ -221,7 +221,7 @@ Use these templates as starting points for common integrations.
         {
           "color": "{{incident.severity == 'critical' ? '#FF0000' : '#FFA500'}}",
           "title": "{{incident.title}}",
-          "title_link": "https://admin.easyalert.io/incidents/{{incident.id}}",
+          "title_link": "https://app.easyalert.io/incidents/{{incident.id}}",
           "text": "{{incident.description}}",
           "fields": [
             {
@@ -309,7 +309,7 @@ Use these templates as starting points for common integrations.
           "targets": [
             {
               "os": "default",
-              "uri": "https://admin.easyalert.io/incidents/{{incident.id}}"
+              "uri": "https://app.easyalert.io/incidents/{{incident.id}}"
             }
           ]
         }
@@ -338,7 +338,7 @@ Use these templates as starting points for common integrations.
         "service": "{{incident.service}}",
         "environment": "{{incident.environment}}",
         "triggeredAt": "{{incident.triggeredAt}}",
-        "url": "https://admin.easyalert.io/incidents/{{incident.id}}"
+        "url": "https://app.easyalert.io/incidents/{{incident.id}}"
       },
       "assignee": {
         "name": "{{target.name}}",
