@@ -431,7 +431,13 @@ Execute SQL queries against connected databases.
 | `{{nodes.<id>.output.rowCount}}` | Number of rows returned |
 | `{{nodes.<id>.output.rowsAffected}}` | Rows affected (for INSERT/UPDATE/DELETE) |
 
-**Connection required:** Database (host, port, database, driver, credentials)
+**Connection required:** Database (host, port, database, type, credentials)
+
+<Note>
+  Queries run on **PostgreSQL** and **MySQL**. A Microsoft SQL Server or Oracle connection can be saved and its
+  **Test** checks that the port answers, but the agent does not run queries on them: a query fails with
+  "driver is not installed".
+</Note>
 
 <Warning>
   Be careful with template variables in SQL queries. While EasyAlert escapes shell commands, SQL queries should use parameterized queries when possible to prevent SQL injection.
