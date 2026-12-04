@@ -37,13 +37,21 @@ Roles are the foundation of access control in EasyAlert. Each role contains a se
 
     | Role | Description |
     |------|-------------|
-    | **Administrator** | Full access to all features and settings |
+    | **Tenant Admin** | Full access: incidents, automation, users and roles, billing |
     | **Incident Admin** | Full control over incidents including deletion |
     | **Incident Editor** | Create, update, and manage incidents |
     | **Incident Viewer** | Read-only access to incidents |
-    | **IAM Admin** | Manage users, roles, and groups |
+    | **Reporting Admin** | Full report management including delete |
+    | **Reporting Editor** | Generate, export and schedule reports |
+    | **Reporting Viewer** | Read-only access to reports and analytics |
+    | **Automation Admin** | Full automation management including delete |
+    | **Automation Editor** | Manage and run automation workflows |
+    | **Automation Viewer** | Read-only access to workflows, agents, connections and executions |
+    | **IAM Admin** | Manage users, roles, and groups; read the audit log |
     | **IAM Editor** | Add and modify users and groups |
     | **IAM Viewer** | View users, roles, and group information |
+    | **Billing Admin** | Subscription, payment methods and billing contact |
+    | **Billing Viewer** | Read-only access to subscription and billing |
 
   </Tab>
   <Tab title="Custom Roles">
@@ -147,66 +155,88 @@ service:resource:action
 
 ### Permission Categories
 
-<AccordionGroup>
-  <Accordion title="Incidents">
-    Control access to incident management features.
+Permissions read `iam:tenant:<service>:<resource>:<action>`. These are all of them, as **Roles** lists them when
+you build a custom role:
 
-    | Permission | Description |
-    |------------|-------------|
-    | `incident:read` | View incidents and their details |
-    | `incident:write` | Create and update incidents |
-    | `incident:delete` | Delete incidents |
-    | `incident:acknowledge` | Acknowledge incident alerts |
-    | `incident:resolve` | Mark incidents as resolved |
-
-  </Accordion>
-  <Accordion title="Users & Access (IAM)">
-    Control access to user and access management.
-
-    | Permission | Description |
-    |------------|-------------|
-    | `user:read` | View user information |
-    | `user:write` | Add and edit users |
-    | `user:delete` | Remove users |
-    | `role:read` | View roles and permissions |
-    | `role:write` | Create and edit custom roles |
-    | `role:delete` | Delete custom roles |
-    | `group:read` | View groups and members |
-    | `group:write` | Manage groups and membership |
-    | `group:delete` | Delete groups |
-
-  </Accordion>
-  <Accordion title="Schedules & On-Call">
-    Control access to scheduling features.
-
-    | Permission | Description |
-    |------------|-------------|
-    | `schedule:read` | View on-call schedules |
-    | `schedule:write` | Create and modify schedules |
-    | `schedule:delete` | Delete schedules |
-
-  </Accordion>
-  <Accordion title="Integrations">
-    Control access to third-party integrations.
-
-    | Permission | Description |
-    |------------|-------------|
-    | `integration:read` | View configured integrations |
-    | `integration:write` | Add and configure integrations |
-    | `integration:delete` | Remove integrations |
-
-  </Accordion>
-</AccordionGroup>
+<Tabs>
+  <Tab title="Incidents">
+    | Permission | Name | Allows |
+    |------------|------|--------|
+    | `iam:tenant:incidents:incident:read` | View Incidents | Can view incidents, teams, schedules, integrations |
+    | `iam:tenant:incidents:incident:write` | Manage Incidents | Can create and update incidents, teams, schedules |
+    | `iam:tenant:incidents:incident:delete` | Delete Incidents | Can delete incidents, teams, schedules |
+    | `iam:tenant:incidents:incident:acknowledge` | Acknowledge Incidents | Can acknowledge incidents |
+    | `iam:tenant:incidents:incident:resolve` | Resolve Incidents | Can resolve incidents |
+    | `iam:tenant:incidents:postmortem:read` | View Postmortems | Can view postmortems and their details |
+    | `iam:tenant:incidents:postmortem:write` | Manage Postmortems | Can create, edit, and submit postmortems for review |
+    | `iam:tenant:incidents:postmortem:delete` | Delete Postmortems | Can delete postmortems |
+    | `iam:tenant:incidents:postmortem:publish` | Publish Postmortems | Can publish and unpublish postmortems |
+    | `iam:tenant:incidents:synthetic:read` | View Synthetics | Can view synthetic monitors and their results |
+    | `iam:tenant:incidents:synthetic:write` | Manage Synthetics | Can create, update, pause, and resume synthetic monitors |
+    | `iam:tenant:incidents:synthetic:delete` | Delete Synthetics | Can delete synthetic monitors |
+    | `iam:tenant:incidents:automation:read` | View Automation | Can view workflows, agents, connections, and execution history |
+    | `iam:tenant:incidents:automation:write` | Manage Automation | Can create and update workflows, agents, and connections |
+    | `iam:tenant:incidents:automation:delete` | Delete Automation | Can delete workflows, agents, and connections |
+    | `iam:tenant:incidents:automation:execute` | Execute Automation | Can execute workflows and approve/reject workflow steps |
+    | `iam:tenant:incidents:automation:upgrade` | Upgrade Agents | Can approve or cancel an agent's upgrade to a newer release |
+  </Tab>
+  <Tab title="Analytics">
+    | Permission | Name | Allows |
+    |------------|------|--------|
+    | `iam:tenant:incidents:analytics:read` | View Analytics | Can view analytics dashboards and reports |
+  </Tab>
+  <Tab title="Reporting">
+    | Permission | Name | Allows |
+    |------------|------|--------|
+    | `iam:tenant:incidents:report:read` | View Reports | Can view reports and analytics dashboards |
+    | `iam:tenant:incidents:report:write` | Manage Reports | Can generate, export, and schedule reports |
+    | `iam:tenant:incidents:report:delete` | Delete Reports | Can delete saved and scheduled reports |
+  </Tab>
+  <Tab title="IAM">
+    | Permission | Name | Allows |
+    |------------|------|--------|
+    | `iam:tenant:iam:user:read` | View Users | Can view users in the organization |
+    | `iam:tenant:iam:user:write` | Manage Users | Can update user details, assign roles |
+    | `iam:tenant:iam:user:delete` | Remove Users | Can remove users from the organization |
+    | `iam:tenant:iam:role:read` | View Roles | Can view roles and their permissions |
+    | `iam:tenant:iam:role:write` | Manage Roles | Can create and update custom roles |
+    | `iam:tenant:iam:role:delete` | Delete Roles | Can delete custom roles |
+    | `iam:tenant:iam:group:read` | View Groups | Can view groups and their members |
+    | `iam:tenant:iam:group:write` | Manage Groups | Can create groups and manage members |
+    | `iam:tenant:iam:group:delete` | Delete Groups | Can delete groups |
+    | `iam:tenant:iam:invite:read` | View Invites | Can view pending invitations |
+    | `iam:tenant:iam:invite:write` | Send Invites | Can invite new users to the organization |
+    | `iam:tenant:iam:invite:delete` | Cancel Invites | Can cancel pending invitations |
+    | `iam:tenant:iam:auditLog:read` | View Audit Logs | Can view and export what the organization's users did |
+    | `iam:tenant:iam:tenant:read` | View Organization | Can view organization settings |
+    | `iam:tenant:iam:tenant:write` | Manage Organization | Can update organization settings |
+    | `iam:tenant:iam:tenant:delete` | Delete Organization | Can delete the organization |
+    | `iam:tenant:subTenants:read` | View Sub-Tenants | Can view descendant tenants (sub-organizations) created under this tenant |
+    | `iam:tenant:subTenants:admin` | Manage Sub-Tenants | Can enter and administer descendant tenants (parent-admin impersonation) |
+  </Tab>
+  <Tab title="Billing">
+    | Permission | Name | Allows |
+    |------------|------|--------|
+    | `iam:tenant:billing:subscription:read` | View Subscription | Can view own subscription, usage, and billing info |
+    | `iam:tenant:billing:subscription:write` | Manage Subscription | Can upgrade, cancel, reactivate subscription and manage payment methods |
+    | `iam:tenant:billing:billingContact:read` | View Billing Contact | Can view billing contact information |
+    | `iam:tenant:billing:billingContact:write` | Manage Billing Contact | Can update billing contact information |
+  </Tab>
+</Tabs>
 
 ### Wildcard Permissions
 
 Wildcards allow granting broad access without selecting individual permissions:
 
-| Pattern      | Meaning                   |
-| ------------ | ------------------------- |
-| `incident:*` | All incident permissions  |
-| `*:read`     | Read access to everything |
-| `*:*`        | Full access to everything |
+`*` stands for a whole part of the name:
+
+| Pattern | Meaning |
+|---------|---------|
+| `iam:tenant:incidents:incident:*` | Every action on incidents |
+| `iam:tenant:incidents:*:read` | Read everything in incident management |
+| `iam:tenant:*:*:*` | Every permission in your organization |
+
+A pattern never reaches EasyAlert's platform permissions (`iam:platform:...`), whatever role holds it.
 
 <Info>
   Use wildcards carefully. They grant extensive access and should only be
@@ -305,16 +335,16 @@ When a user has multiple roles (directly or through groups), their effective per
 
 Direct Roles:
 
-- Incident Viewer (`incident:read`)
+- Incident Viewer (`iam:tenant:incidents:incident:read`)
 
 Group Membership:
 
-- Engineering Team → Incident Editor (`incident:read`, `incident:write`)
+- Engineering Team → Incident Editor (`iam:tenant:incidents:incident:read`, `iam:tenant:incidents:incident:write`, …)
 
 **Effective Permissions:**
 
-- `incident:read` ✓
-- `incident:write` ✓
+- `iam:tenant:incidents:incident:read` ✓
+- `iam:tenant:incidents:incident:write` ✓
 
 Sarah can both view AND edit incidents because her permissions combine.
 
