@@ -33,8 +33,8 @@ Five key metrics provide an overview of on-call load:
 |--------|-------------|
 | **On-Call Engineers** | Number of responders who handled incidents |
 | **Total Incidents** | Total incidents handled by all responders |
-| **After Hours** | Incidents outside business hours (6pm-8am) |
-| **Night Incidents** | Incidents during night hours (10pm-6am) |
+| **After Hours** | Weekday incidents outside business hours (18:00-09:00), nights excluded |
+| **Night Incidents** | Weekday incidents during night hours (22:00-06:00) |
 | **Weekend Incidents** | Incidents on Saturday and Sunday |
 
 <Info>
@@ -74,14 +74,17 @@ The bar chart shows how incidents are distributed among responders:
 
 ## Burden Score
 
-Each responder receives a **Burden Score** (0-100) that factors in:
+Each responder receives a **Burden Score** (0-100) from the incidents they handled in the period. Each incident counts
+once, in the first category it falls into:
 
-| Factor | Weight | Description |
-|--------|--------|-------------|
-| Total Incidents | Base | Raw incident count |
-| After-Hours | 1.5x | Incidents outside 8am-6pm |
-| Night Incidents | 2x | Incidents between 10pm-6am |
-| Weekend Incidents | 1.5x | Saturday and Sunday incidents |
+| Incident | Points |
+|----------|--------|
+| On a weekday, 09:00-18:00 | 5 |
+| On a weekday, 18:00-22:00 or 06:00-09:00 (after hours) | 15 |
+| On a weekday, 22:00-06:00 (night) | 20 |
+| On Saturday or Sunday (weekend) | 15 |
+
+The sum is capped at 100. Hours and days are in your organization's time zone (**Organization > Timezone**).
 
 ### Burden Levels
 
