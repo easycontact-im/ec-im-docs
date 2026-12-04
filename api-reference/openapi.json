@@ -7,7 +7,7 @@
  "paths": {
   "/api/v1/webhooks/ingest/{webhookToken}": {
    "post": {
-    "description": "Receive and process a webhook payload from a monitoring tool.\n\n    **Authentication**: Via webhook token in URL (no JWT required)\n\n    **Payload Format**: Must match the canonical webhook schema.\n    See /docs for the schema definition.\n\n    **Required Fields**:\n    - eventId: Unique event ID from source\n    - title: Alert title\n    - severity: critical, high, warning, info, ok\n    - status: problem or ok\n    - timestamp: ISO 8601 datetime",
+    "description": "Send an alert to EasyAlert. The URL's token names the integration (Integrations shows it);\nno other authentication.\n\nThe body is the alert as the integration's tool sends it: Zabbix, Prometheus Alertmanager, Grafana, Datadog,\nDynatrace, AppDynamics or New Relic, each in its own webhook format, read and converted by EasyAlert. A **Custom**\nintegration sends the canonical shape below: `eventId`, `title`, `severity` (`critical`, `high`, `warning`, `info`,\n`ok`), `status` (`problem` or `ok`) and `timestamp` (ISO 8601) are required.\n\nThe same `eventId` with `status: ok` resolves what `problem` opened. A token may send 1,000 requests a minute (the\ndefault); above that the answer is 429.",
     "operationId": "receive_webhook_api_v1_webhooks_ingest__webhookToken__post",
     "parameters": [
      {
@@ -20,6 +20,285 @@
       }
      }
     ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "description": "Canonical Webhook Payload Schema\n\nThis is the standard format that all monitoring tools should send.\nCustomers configure their monitoring tools (Zabbix, Prometheus, etc.)\nto send webhooks in this format.\n\nRequired fields must always be present.\nRecommended fields should be included when available.\nOptional fields provide additional context.",
+        "example": {
+         "customerName": "Acme Corp",
+         "description": "CPU usage exceeded 90% for more than 5 minutes",
+         "environment": "production",
+         "eventId": "12345",
+         "host": "web-server-01",
+         "hostIp": "192.168.1.100",
+         "service": "nginx",
+         "severity": "high",
+         "source": "zabbix",
+         "status": "problem",
+         "tags": {
+          "datacenter": "eu-west"
+         },
+         "timestamp": "2024-01-15T10:30:00Z",
+         "title": "High CPU Usage on web-server-01"
+        },
+        "properties": {
+         "customerName": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "End-customer/client name (for MSP scenarios). Can be used in escalation routing rules to match alerts to specific policies.",
+          "examples": [
+           "Acme Corp",
+           "Beta Inc",
+           "acme-prod"
+          ],
+          "title": "Customername"
+         },
+         "description": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Detailed alert description",
+          "title": "Description"
+         },
+         "environment": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Environment",
+          "examples": [
+           "production",
+           "staging",
+           "development"
+          ],
+          "title": "Environment"
+         },
+         "eventId": {
+          "description": "Unique event ID from source system",
+          "examples": [
+           "12345",
+           "alert-abc-123"
+          ],
+          "title": "Eventid",
+          "type": "string"
+         },
+         "extra": {
+          "additionalProperties": true,
+          "description": "Any additional data",
+          "title": "Extra",
+          "type": "object"
+         },
+         "host": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Affected host/server name",
+          "examples": [
+           "web-server-01",
+           "db-master"
+          ],
+          "title": "Host"
+         },
+         "hostIp": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Host IP address",
+          "examples": [
+           "192.168.1.100"
+          ],
+          "title": "Hostip"
+         },
+         "priority": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Business priority",
+          "examples": [
+           "P1",
+           "P2",
+           "P3"
+          ],
+          "title": "Priority"
+         },
+         "region": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Datacenter/region",
+          "examples": [
+           "eu-west-1",
+           "us-east-1"
+          ],
+          "title": "Region"
+         },
+         "service": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Affected service/application",
+          "examples": [
+           "nginx",
+           "postgresql",
+           "payment-api"
+          ],
+          "title": "Service"
+         },
+         "severity": {
+          "description": "Alert severity: critical, high, warning, info, ok",
+          "enum": [
+           "critical",
+           "high",
+           "warning",
+           "info",
+           "ok"
+          ],
+          "title": "Severity",
+          "type": "string"
+         },
+         "source": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Monitoring tool name",
+          "examples": [
+           "zabbix",
+           "prometheus",
+           "datadog"
+          ],
+          "title": "Source"
+         },
+         "status": {
+          "description": "Alert status: problem (active) or ok (resolved)",
+          "enum": [
+           "problem",
+           "ok"
+          ],
+          "title": "EventStatus",
+          "type": "string"
+         },
+         "tags": {
+          "additionalProperties": {
+           "type": "string"
+          },
+          "description": "Key-value tags",
+          "examples": [
+           {
+            "customer": "acme",
+            "tier": "premium"
+           }
+          ],
+          "title": "Tags",
+          "type": "object"
+         },
+         "team": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "Responsible team",
+          "examples": [
+           "platform",
+           "sre",
+           "backend"
+          ],
+          "title": "Team"
+         },
+         "timestamp": {
+          "description": "When the alert occurred (ISO 8601 format)",
+          "examples": [
+           "2024-01-15T10:30:00Z"
+          ],
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+         },
+         "title": {
+          "description": "Alert title/name",
+          "examples": [
+           "High CPU Usage",
+           "Disk Space Low"
+          ],
+          "title": "Title",
+          "type": "string"
+         },
+         "url": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "null"
+           }
+          ],
+          "description": "URL to alert details page",
+          "title": "Url"
+         }
+        },
+        "required": [
+         "eventId",
+         "title",
+         "severity",
+         "status",
+         "timestamp"
+        ],
+        "title": "JSONCanonicalWebhook",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
     "responses": {
      "200": {
       "content": {

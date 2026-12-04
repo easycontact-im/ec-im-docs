@@ -5,7 +5,7 @@ import { fileOf, neighbours, readNavigation, urlOf, NavError, type SiteConfig } 
 import { brokenLinks } from './links.ts';
 import { entriesOf, rank, textOf, tokens } from './search.ts';
 import { icon, ICONS, UnknownIconError } from './icons.ts';
-import { fields, operations, typeOf } from './openapi.ts';
+import { fields, operations, requiredFirst, typeOf } from './openapi.ts';
 
 const config = (tabs: SiteConfig['navigation']['tabs']): SiteConfig => ({ name: 'EasyAlert', navigation: { tabs } });
 
@@ -163,6 +163,11 @@ describe('API reference', () => {
       ['source.parent.name', 'string (uri)', false],
       ['source.parent.parent', 'object', false],
     ]);
+  });
+
+  it('lists required fields first, each group in its own order', () => {
+    const row = (name: string, required: boolean) => ({ name, type: 'string', required, description: '' });
+    expect(requiredFirst([row('a', false), row('b', true), row('c', false), row('d', true)]).map((r) => r.name)).toEqual(['b', 'd', 'a', 'c']);
   });
 
   it('refuses a $ref it cannot follow', () => {

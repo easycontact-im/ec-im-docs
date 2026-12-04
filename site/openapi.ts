@@ -75,9 +75,14 @@ export function fields(spec: Json, schema: Json, prefix = '', depth = 0): Row[] 
   return rows;
 }
 
+/** Required fields first (a snapshot sorts keys, so they are spread among the rest), then the others, each in order */
+export function requiredFirst(rows: Row[]): Row[] {
+  return [...rows.filter((r) => r.required), ...rows.filter((r) => !r.required)];
+}
+
 function table(rows: Row[], md: MarkdownIt): string {
   if (!rows.length) return '<p class="muted">No fields.</p>';
-  const body = rows
+  const body = requiredFirst(rows)
     .map(
       (r) =>
         `<tr><td><code>${escapeHtml(r.name)}</code>${r.required ? ' <span class="required">required</span>' : ''}</td>` +
