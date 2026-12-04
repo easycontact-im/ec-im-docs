@@ -101,6 +101,16 @@ EasyContact automatically recognizes these common field names:
 - `alert_severity` / `alertSeverity`
 - `event_severity` / `eventSeverity`
 
+The levels `critical`, `high`, `warning`, `info` and `ok` are kept as sent. Other common values are read too:
+
+| Sent | Severity |
+|------|----------|
+| `crit`, `fatal`, `emergency`, `disaster`, `p1`, `sev1` | `critical` |
+| `error`, `major`, `medium`, `p2`, `sev2` | `high` |
+| `minor`, `average`, `low`, `p3`, `sev3` | `warning` |
+| `notice`, `information`, `p4`, `p5` | `info` |
+| anything else, or no severity field | `warning` |
+
 ### Status Fields
 - `status`, `state`
 - `alert_status` / `alertStatus`
