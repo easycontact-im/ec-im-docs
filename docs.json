@@ -65,7 +65,8 @@
             "pages": [
               "guides/access-management/users",
               "guides/access-management/teams",
-              "guides/access-management/roles"
+              "guides/access-management/roles",
+              "guides/access-management/audit-logs"
             ]
           }
         ]

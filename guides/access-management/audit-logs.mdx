@@ -1,0 +1,73 @@
+---
+title: "Audit Logs"
+description: "Who changed what in your organization, kept for two years"
+icon: "clipboard-list"
+---
+
+## Overview
+
+**Access Management > Audit Logs** lists every change your organization's users make in EasyAlert: who, what, when,
+from where and whether it worked. Records are kept for **two years**, for your own reviews and for GDPR/KVKK
+accountability.
+
+<CardGroup cols={2}>
+  <Card title="Every change" icon="pen">
+    Creating, editing and deleting anything (incidents, schedules, policies, integrations, users, roles, settings)
+    through the app or the API.
+  </Card>
+  <Card title="Secrets masked" icon="lock">
+    The change's content is kept with passwords, tokens, keys and card data masked, so a record shows what changed
+    without exposing them.
+  </Card>
+</CardGroup>
+
+---
+
+## What a record holds
+
+| Column | Meaning |
+|--------|---------|
+| **Time** | When the change was made |
+| **User** | The user's e-mail |
+| **Action** | What was done (for example, *Update escalation policy*) |
+| **Resource** | What it was done to, with its id |
+| **Result** | Whether it worked; a refused change is recorded too, with its status |
+| **IP Address** | Where the request came from |
+
+Each record also keeps the request's id, which support can use to find every log line the change caused.
+
+## What is not recorded
+
+- **Reading** pages and data: only changes are recorded.
+- **Machine traffic**: alerts arriving from your monitoring tools, probes and automation agents.
+- **Sign-in attempts and two-factor steps**: the identity service keeps its own record of these.
+- **EasyAlert's platform administration** (plans, other organizations). When EasyAlert staff work inside your
+  organization, those changes are recorded here like anyone else's.
+
+---
+
+## Finding a record
+
+<Steps>
+  <Step title="Choose a period">
+    The last 24 hours, 7, 30 or 90 days, the last year or the last two years (30 days by default).
+  </Step>
+  <Step title="Narrow it down">
+    Filter by **user** and by **action**, or search by e-mail, resource id or route.
+  </Step>
+  <Step title="Export">
+    **Export CSV** downloads the records the filters show. The export is itself recorded.
+  </Step>
+</Steps>
+
+---
+
+## Who can see it
+
+Reading the audit log needs the `iam:tenant:iam:auditLog:read` permission. The **Tenant Admin** and **IAM Admin**
+roles have it; give it to a custom role for an auditor who should read the log without changing anything.
+
+<Note>
+  Automation has its own history of workflow changes under **Automation > Audit Logs**; this page covers the whole
+  organization.
+</Note>
