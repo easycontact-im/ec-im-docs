@@ -178,7 +178,7 @@ EasyAlert supports six monitor types, each tailored to a different protocol or u
     - **DNS / Ping:** Enter the hostname.
   </Step>
   <Step title="Set Check Interval and Locations">
-    Choose how often checks run (30 seconds to 30 minutes) and which probe locations to use. All online locations are selected by default.
+    Choose how often checks run (30 seconds to 30 minutes; 30 seconds needs the Business or Enterprise plan) and which probe locations to use. All online locations are selected by default.
   </Step>
   <Step title="Configure Type-Specific Settings">
     Expand the type-specific section to configure protocol details (HTTP headers, DNS record types, TCP send/expect, etc.).
@@ -202,12 +202,18 @@ EasyAlert supports six monitor types, each tailored to a different protocol or u
 
 | Interval | Value | Recommendation |
 |----------|-------|----------------|
-| 30 seconds | `30` | Critical production services requiring near-realtime detection |
+| 30 seconds | `30` | Critical production services requiring near-realtime detection (Business and Enterprise) |
 | 1 minute | `60` | **Default.** Good balance of speed and resource usage |
 | 2 minutes | `120` | Standard production monitoring |
 | 5 minutes | `300` | Non-critical services or high-volume environments |
 | 10 minutes | `600` | Background checks, cost-sensitive setups |
 | 30 minutes | `1800` | Low-priority endpoints, SSL expiry watches |
+
+
+<Note>
+  The shortest interval depends on your plan: 30 seconds on Business and Enterprise, 1 minute on Trial. Shorter
+  intervals show as unavailable in the form, and the API refuses them.
+</Note>
 
 <Tip>
   Shorter intervals detect outages faster but generate more check data. Start with 1-minute intervals for production services and adjust based on your needs.
@@ -219,7 +225,9 @@ Checks are executed from globally distributed probe agents. When creating or edi
 
 The **Probe Globe** in the toolbar provides a visual overview of available locations, their regions, and current status.
 
-Each probe location independently executes the check and reports results. This distributed approach helps you detect region-specific outages versus global failures.
+Each probe location executes the check and reports its own result. Every location runs a check cycle at the same
+moment (EasyAlert gives each cycle a start time), so the results of one cycle describe the same instant, and a monitor
+keeps its interval exactly. This distributed approach helps you tell region-specific outages from global failures.
 
 ### Multi-Location Confirmation
 
