@@ -93,7 +93,7 @@ Each condition evaluates a field against a value using an operator. Conditions a
 | `teamId` | Assigned team ID | `team-uuid-here` |
 | `tags.*` | Any incident tag by key | `tags.environment = production` |
 
-**Operators:** `equals`, `notEquals`, `contains`, `startsWith`, `endsWith`, `in`, `notIn`, `exists`, `notExists`, `matches` (regex), and more. See the [Node Types guide](/guides/automation/node-types#condition) for the complete operator list.
+**Operators:** `equals`, `notEquals`, `contains`, `startsWith`, `endsWith`, `in`, `notIn`, `exists`, `notExists`, `matches` (regex), and more. See the [Node Types guide](/node-types#condition) for the complete operator list.
 
 <Accordion title="Example: Critical Production Incidents Only">
   Trigger conditions:
@@ -142,7 +142,7 @@ curl -X POST https://api.easyalert.io/api/v1/automation/webhooks/wh_abc123 \
 ```
 
 <Warning>
-  The webhook secret is displayed only once when generated. If you lose it, you must regenerate the webhook key (which also changes the URL). See the [Webhook API guide](/guides/automation/webhook-api) for full API reference.
+  The webhook secret is displayed only once when generated. If you lose it, you must regenerate the webhook key (which also changes the URL). See the [Webhook API guide](/webhook-api) for full API reference.
 </Warning>
 
 **Security features:**

@@ -80,16 +80,16 @@ Results reported back in real-time
 ## Core Concepts
 
 <CardGroup cols={2}>
-  <Card title="Workflows" icon="diagram-project" href="/guides/automation/workflows">
+  <Card title="Workflows" icon="diagram-project" href="/workflows">
     Visual DAGs of nodes and edges. Build them in the drag-and-drop designer, publish versioned snapshots, and activate them to respond to events.
   </Card>
-  <Card title="Agents" icon="robot" href="/guides/automation/agents">
+  <Card title="Agents" icon="robot" href="/agents">
     Lightweight Python processes that run on your infrastructure. They poll for jobs, execute actions, and report results. Deploy via Docker, systemd, or the one-line installer.
   </Card>
-  <Card title="Connections" icon="plug" href="/guides/automation/connections">
+  <Card title="Connections" icon="plug" href="/connections">
     Target system configurations — SSH hosts, Kubernetes clusters, Slack workspaces, Jira projects, and more. Config lives in SaaS; credentials stay encrypted on the agent.
   </Card>
-  <Card title="Executions" icon="list-check" href="/guides/automation/executions">
+  <Card title="Executions" icon="list-check" href="/executions">
     Runtime instances of workflow runs. Monitor progress in real-time, approve or reject human gates, and debug failures with job-level detail.
   </Card>
 </CardGroup>
@@ -100,19 +100,19 @@ Results reported back in real-time
 
 <Steps>
   <Step title="Deploy an Agent" icon="robot">
-    Create an agent in **Automation > Agents**, then install it on your infrastructure using the one-line installer, Docker, or manual setup. See the [Agents guide](/guides/automation/agents) for details.
+    Create an agent in **Automation > Agents**, then install it on your infrastructure using the one-line installer, Docker, or manual setup. See the [Agents guide](/agents) for details.
   </Step>
   <Step title="Create Connections" icon="plug">
-    Set up connections to the systems your workflows will interact with — SSH servers, Kubernetes clusters, Slack, Jira, etc. See the [Connections guide](/guides/automation/connections).
+    Set up connections to the systems your workflows will interact with — SSH servers, Kubernetes clusters, Slack, Jira, etc. See the [Connections guide](/connections).
   </Step>
   <Step title="Build a Workflow" icon="diagram-project">
-    Open **Automation > Workflows** and create a new workflow. Use the drag-and-drop designer to add triggers, actions, conditions, and other nodes. See the [Workflows guide](/guides/automation/workflows).
+    Open **Automation > Workflows** and create a new workflow. Use the drag-and-drop designer to add triggers, actions, conditions, and other nodes. See the [Workflows guide](/workflows).
   </Step>
   <Step title="Publish and Activate" icon="rocket">
     Click **Validate** to check your workflow, then **Publish** to create a versioned snapshot. Finally, **Activate** the workflow to start responding to events.
   </Step>
   <Step title="Monitor Executions" icon="signal-stream">
-    When your workflow runs, monitor it in **Automation > Executions**. View real-time job timelines, approve human gates, and debug failures. See the [Executions guide](/guides/automation/executions).
+    When your workflow runs, monitor it in **Automation > Executions**. View real-time job timelines, approve human gates, and debug failures. See the [Executions guide](/executions).
   </Step>
 </Steps>
 
