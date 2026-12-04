@@ -84,8 +84,11 @@ The detailed table shows comprehensive metrics for each team:
 | **Incidents** | Total incidents handled |
 | **Avg MTTA** | Average time to acknowledge |
 | **Avg MTTR** | Average time to resolve |
-| **Escalation Rate** | Percentage of incidents escalated |
+| **Escalation Rate** | Percentage of incidents that reached escalation level 2 or beyond |
 | **Ack Rate** | Percentage of incidents acknowledged |
+
+An incident counts for a team when one of the team's members was its assignee, acknowledged it or resolved it (once
+per team, even if several members did). MTTA and MTTR are averaged over the incidents acknowledged or resolved.
 
 ### Understanding the Metrics
 
