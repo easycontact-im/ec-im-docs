@@ -56,16 +56,23 @@ The Settings page displays all configured webhook channels as cards:
     Click the **Add Webhook** button in the page header
   </Step>
   <Step title="Enter Basic Info">
-    - **Name** — Descriptive channel name (required) - **Description** — Explain
-    what this channel does
+    - **Name** — Descriptive channel name (required)
+    - **Description** — Explain what this channel does
   </Step>
   <Step title="Configure Webhook URL">
     Enter the target URL for the webhook (e.g., Slack incoming webhook URL)
+
+    The address must be reachable on the public internet. EasyAlert refuses private and internal addresses (for
+    example `10.0.0.0/8`, `192.168.0.0/16`, `localhost`, cloud metadata addresses), checks every address the name
+    resolves to, and does not follow redirects, both when testing and when sending notifications.
   </Step>
   <Step title="Select HTTP Method">
-    Choose the HTTP method: - **POST** — Most common for webhooks - **PUT** —
-    For update operations - **PATCH** — For partial updates - **GET** — For
-    simple notifications
+    Choose the HTTP method:
+
+    - **POST** — Most common for webhooks
+    - **PUT** — For update operations
+    - **PATCH** — For partial updates
+    - **GET** — For simple notifications
   </Step>
   <Step title="Configure Authentication">
     Select authentication type and provide credentials if needed

@@ -125,16 +125,22 @@ The "On-Call Now" column shows who's currently responsible:
 <Steps>
   <Step title="Open Create Dialog">Click the **Create Schedule** button</Step>
   <Step title="Configure Basic Settings">
-    In the **Schedule Settings** tab: - **Name** — Descriptive name (e.g.,
-    "Platform Engineering On-Call") - **Timezone** — The timezone for handoff
-    times - **Description** — Optional explanation - **Rotation Type** — Daily
-    or Weekly - **Handoff Time** — When rotation changes occur - **Handoff Day**
-    — For weekly, which day of the week
+    In the **Schedule Settings** tab:
+
+    - **Name** — Descriptive name (e.g., "Platform Engineering On-Call")
+    - **Timezone** — The timezone for handoff times
+    - **Description** — Optional explanation
+    - **Rotation Type** — Daily or Weekly
+    - **Handoff Time** — When rotation changes occur
+    - **Handoff Day** — For weekly, which day of the week
   </Step>
   <Step title="Add Rotation Layers">
-    In the **Rotation Layers** tab: - Click **Add Layer** - Name the layer
-    (e.g., "Primary") - Select users in rotation order - Configure restrictions
-    if needed
+    In the **Rotation Layers** tab:
+
+    - Click **Add Layer**
+    - Name the layer (e.g., "Primary")
+    - Select users in rotation order
+    - Configure restrictions if needed
   </Step>
   <Step title="Save Schedule">Click **Create** to save your schedule</Step>
 </Steps>
@@ -181,8 +187,8 @@ To limit when a layer is active:
     Toggle on the time restriction option
   </Step>
   <Step title="Set Hours">
-    - **Start Time** — When the layer becomes active - **End Time** — When the
-    layer becomes inactive
+    - **Start Time** — When the layer becomes active
+    - **End Time** — When the layer becomes inactive
   </Step>
   <Step title="Handle Overnight">
     For overnight shifts (e.g., 18:00 - 08:00), the system automatically handles
@@ -281,7 +287,8 @@ Overrides let you temporarily change who's on-call without modifying the rotatio
   </Step>
   <Step title="Select User">Choose who will be on-call during this period</Step>
   <Step title="Set Date Range">
-    - **Start** — When the override begins - **End** — When the override ends
+    - **Start** — When the override begins
+    - **End** — When the override ends
   </Step>
   <Step title="Add Reason (Optional)">
     Document why this override exists (e.g., "Alice on vacation")
@@ -300,19 +307,25 @@ Overrides let you temporarily change who's on-call without modifying the rotatio
 
 <AccordionGroup>
   <Accordion title="Vacation Coverage">
-    When Alice is on vacation for a week: - Create override for the full
-    vacation period - Assign to the backup person (e.g., Bob) - Add reason:
-    "Alice on PTO"
+    When Alice is on vacation for a week:
+
+    - Create override for the full vacation period
+    - Assign to the backup person (e.g., Bob)
+    - Add reason: "Alice on PTO"
   </Accordion>
   <Accordion title="Shift Swap">
-    When Bob and Carol want to swap shifts: - Create override for Bob's shift,
-    assign to Carol - Create override for Carol's shift, assign to Bob - Add
-    reason: "Shift swap agreed"
+    When Bob and Carol want to swap shifts:
+
+    - Create override for Bob's shift, assign to Carol
+    - Create override for Carol's shift, assign to Bob
+    - Add reason: "Shift swap agreed"
   </Accordion>
   <Accordion title="Emergency Coverage">
-    When the scheduled person is unavailable: - Create immediate override
-    starting now - Assign to available team member - Delete when original person
-    returns
+    When the scheduled person is unavailable:
+
+    - Create immediate override starting now
+    - Assign to available team member
+    - Delete when original person returns
   </Accordion>
 </AccordionGroup>
 
@@ -397,8 +410,10 @@ Schedules operate in a specific timezone:
     are no uncovered periods.
   </Accordion>
   <Accordion title="Use Meaningful Names">
-    Name schedules and layers clearly: - **Schedule:** "Backend Engineering
-    On-Call" - **Layers:** "Primary", "Weekend Backup", "Night Shift"
+    Name schedules and layers clearly:
+
+    - **Schedule:** "Backend Engineering On-Call"
+    - **Layers:** "Primary", "Weekend Backup", "Night Shift"
   </Accordion>
   <Accordion title="Plan for Absences">
     - Document the override process for your team - Set up overrides in advance
