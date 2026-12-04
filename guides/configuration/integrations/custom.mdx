@@ -301,6 +301,7 @@ Add context to all custom alerts:
 curl -X POST "YOUR_WEBHOOK_URL" \
   -H "Content-Type: application/json" \
   -d '{
+    "eventId": "disk-full-test-server",
     "title": "Test Alert",
     "severity": "warning",
     "host": "test-server",
@@ -310,14 +311,21 @@ curl -X POST "YOUR_WEBHOOK_URL" \
 
 ### Sending a Recovery
 
+Send the same `eventId` with a resolved status:
+
 ```bash
 curl -X POST "YOUR_WEBHOOK_URL" \
   -H "Content-Type: application/json" \
   -d '{
-    "eventId": "same-event-id",
+    "eventId": "disk-full-test-server",
     "status": "resolved"
   }'
 ```
+
+<Warning>
+  Give every alert your own `eventId` if it can recover. Without one, EasyAlert makes an id from the title, host and
+  time, which a later recovery cannot match, so the incident stays open.
+</Warning>
 
 ---
 
