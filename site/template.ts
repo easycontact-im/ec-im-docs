@@ -23,6 +23,14 @@ export interface PageView {
   next?: NavPage & { title: string };
 }
 
+/**
+ * An asset's address with the build's version (a hash of the assets): nginx lets browsers keep /assets/ for an hour,
+ * so without it a deploy showed new pages with the old style sheet (5 Dec 2026). A new version is a new address.
+ */
+export function asset(name: string, version: string): string {
+  return `/assets/${name}${version ? `?v=${version}` : ''}`;
+}
+
 /** LinkedIn's mark (Simple Icons, CC0: https://simpleicons.org/?q=linkedin); Lucide 1.x has no brand icons */
 const SOCIAL_ICONS: Record<string, string> = {
   linkedin:
@@ -40,6 +48,7 @@ export function layout(
   config: SiteConfig,
   titles: Map<string, string>,
   icons: Map<string, string> = new Map(),
+  version = '',
 ): string {
   const tabs = nav.tabs
     .map((t) => `<a href="${t.url}"${t.tab === page.tab ? ' aria-current="true"' : ''}>${escapeHtml(t.tab)}</a>`)
@@ -97,9 +106,9 @@ export function layout(
 <meta property="og:url" content="${SITE_URL}${page.url}">
 <meta property="og:type" content="article">
 <link rel="icon" href="/images/favicon.png" type="image/png">
-<link rel="stylesheet" href="/assets/style.css">
-<script src="/assets/theme.js"></script>
-<script type="module" src="/assets/app.js"></script>
+<link rel="stylesheet" href="${asset('style.css', version)}">
+<script src="${asset('theme.js', version)}"></script>
+<script type="module" src="${asset('app.js', version)}"></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -145,10 +154,10 @@ export function redirect(destination: string): string {
 `;
 }
 
-export function notFound(config: SiteConfig): string {
+export function notFound(config: SiteConfig, version = ''): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found · ${escapeHtml(config.name)} Docs</title><link rel="icon" href="/images/favicon.png" type="image/png"><link rel="stylesheet" href="/assets/style.css"><script src="/assets/theme.js"></script></head>
+<title>Page not found · ${escapeHtml(config.name)} Docs</title><link rel="icon" href="/images/favicon.png" type="image/png"><link rel="stylesheet" href="${asset('style.css', version)}"><script src="${asset('theme.js', version)}"></script></head>
 <body><main class="not-found"><h1>Page not found</h1><p>The page you asked for is not in the documentation.</p><p><a class="button" href="/">Documentation home</a></p></main></body></html>
 `;
 }

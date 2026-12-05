@@ -7,6 +7,7 @@
  * api-reference/openapi.json, search-index.json, sitemap.xml, robots.txt, and the assets (style, script, Inter and Geist
  * Mono fonts, images). Nothing in dist/ loads from another host.
  */
+import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
@@ -138,6 +139,7 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
 
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
+  const version = assetVersion();
   const search: SearchEntry[] = [];
   for (const page of nav.pages) {
     const r = rendered.get(page.path)!;
@@ -156,7 +158,7 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
     };
     const target = join(out, fileOf(page.path));
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, layout(view, nav, config, titles, icons));
+    writeFileSync(target, layout(view, nav, config, titles, icons, version));
     search.push(...entriesOf(r.title, page.url, r.html));
   }
   for (const r of redirects) {
@@ -164,7 +166,7 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, redirect(r.destination));
   }
-  writeFileSync(join(out, '404.html'), notFound(config));
+  writeFileSync(join(out, '404.html'), notFound(config, version));
   writeFileSync(join(out, 'search-index.json'), JSON.stringify(search));
   writeFileSync(
     join(out, 'sitemap.xml'),
@@ -173,7 +175,7 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
       .join('\n')}\n</urlset>\n`,
   );
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-  copyAssets(root, out);
+  copyAssets(root, out, version);
   return { pages: nav.pages.length, errors: [] };
 }
 
@@ -182,14 +184,26 @@ function idsOf(html: string): string[] {
   return [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 }
 
+/** The assets' version: a hash of the generator's own files, so it changes exactly when one of them does */
+export function assetVersion(): string {
+  const hash = createHash('sha256');
+  const dir = join(ROOT, 'site', 'assets');
+  for (const name of readdirSync(dir).sort()) hash.update(name).update(readFileSync(join(dir, name)));
+  hash.update(readFileSync(join(ROOT, 'site', 'search.ts')));
+  return hash.digest('hex').slice(0, 10);
+}
+
 /** The content's images, then the generator's own files (from ROOT, wherever the content is) */
-function copyAssets(root: string, out: string): void {
+function copyAssets(root: string, out: string, version: string): void {
   if (existsSync(join(root, 'images'))) cpSync(join(root, 'images'), join(out, 'images'), { recursive: true });
   const assets = join(out, 'assets');
   mkdirSync(join(assets, 'fonts'), { recursive: true });
   cpSync(join(ROOT, 'site', 'assets'), assets, { recursive: true });
   // the ranking the unit tests check, as the browser's module (Node's own type stripping, no bundler)
   writeFileSync(join(assets, 'search.js'), stripTypeScriptTypes(readFileSync(join(ROOT, 'site', 'search.ts'), 'utf8')));
+  // app.js imports search.js: the same version, so a new ranking is not served from a cache either
+  const app = join(assets, 'app.js');
+  writeFileSync(app, readFileSync(app, 'utf8').replace("from '/assets/search.js'", `from '/assets/search.js?v=${version}'`));
   // the geist package exports no package.json (its exports map), so its files are read from node_modules
   const geist = join(ROOT, 'node_modules', 'geist', 'dist', 'fonts');
   // Inter, the text face (Mintlify's, which the site looked like before EA-262): Latin and Latin Extended (Turkish names)

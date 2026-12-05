@@ -43,6 +43,12 @@ describe('build', () => {
     expect(home).toContain('<link rel="canonical" href="https://docs.easyalert.io/">');
     expect(home).toContain('<a class="next" href="/guides/teams"><span class="sr-only">Next: </span>Teams<svg');
     expect(home).toContain('--shiki-dark'); // shiki's dual themes
+    // the assets' addresses carry the build's version: a deploy is not shown with a cached style sheet
+    const version = home.match(/\/assets\/style\.css\?v=([0-9a-f]{10})"/)?.[1];
+    expect(version).toBeDefined();
+    expect(home).toContain(`<script type="module" src="/assets/app.js?v=${version}">`);
+    expect(readFileSync(join(out, '404.html'), 'utf8')).toContain(`/assets/style.css?v=${version}`);
+    expect(readFileSync(join(out, 'assets', 'app.js'), 'utf8')).toContain(`from '/assets/search.js?v=${version}'`);
     const teams = readFileSync(join(out, 'guides', 'teams.html'), 'utf8');
     expect(teams).toContain('<title>Teams · EasyAlert Docs</title>');
     // the sidebar draws a page's frontmatter icon before its title; a page without one has none
