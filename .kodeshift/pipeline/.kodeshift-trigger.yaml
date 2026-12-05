@@ -18,6 +18,7 @@ on:
       - release/*        # Release candidates → staging
       - hotfix/*         # Urgent fixes → staging
       - dev
+      - prod
 
   # ─────────────────────────────────────────────────────────────
   # TAG TRIGGERS - Trunk-Based Production Deployment
