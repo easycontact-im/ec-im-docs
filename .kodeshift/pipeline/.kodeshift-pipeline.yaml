@@ -1,3 +1,33 @@
+notify:
+  stage: notify
+  image:
+    env:
+    - name: JIRA_BASE_URL
+      value: https://easycontact-team.atlassian.net
+    - name: JIRA_USER_EMAIL
+      value: ""
+    - name: JIRA_API_TOKEN
+      value: ""
+    - name: SLACK_WEBHOOK_URL
+      value: ""
+    - name: HARBOR_USERNAME
+      value: ""
+    - name: HARBOR_PASSWORD
+      value: ""
+    args: []
+    name: shiftlabsdev/builder:latest
+    command: []
+  script:
+  - "@notify_scripts"
+  init:
+  - "@clone_scripts"
+  environments:
+  - dev
+  - prod
+  allow_fail: true
+  parallel_execution: false
+  timeout: 120
+  trigger: auto
 gitleaks:
   stage: gitleaks
   image:
@@ -38,7 +68,7 @@ build:
     - name: DOCKER_CONFIG
       value: /kaniko/.docker
     args:
-    - --dockerfile=/workspace/Dockerfile
+    - --dockerfile=/workspace/${DOCKERFILE}
     - --context=dir:///workspace/
     - --destination=${REGISTRY}/${REGISTRY_REPO}/${APP_NAME}:${ENV}-${IMAGE_TAG}
     name: shiftlabsdev/kaniko-executor:latest
@@ -58,7 +88,7 @@ deploy:
   image:
     env: []
     args: []
-    name: shiftlabsdev/builder:latest
+    name: tr-ist-harbor.easycontact.ai/easycontactai/argocd:v3.2.0
     command: []
   script:
   - "@deploy_scripts"

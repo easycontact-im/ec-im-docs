@@ -18,35 +18,24 @@ on:
       - release/*        # Release candidates → staging
       - hotfix/*         # Urgent fixes → staging
       - dev
-    paths:
-    - "src/app/worker/**"
-    - "src/app/shared/**"
-    - "proto/**"
-    - "scripts/**"
-    - "pyproject.toml"
-    - "uv.lock"
-    - "Dockerfile.Worker"
 
   # ─────────────────────────────────────────────────────────────
   # TAG TRIGGERS - Trunk-Based Production Deployment
-  # Only triggers for tags on main/master branches
+  # Only tags on prod (ec-im-docs: main is the old Mintlify branch, it never deploys)
   # ─────────────────────────────────────────────────────────────
   tag:
     patterns:
       - v*               # Semantic: v1.0.0, v2.1.3-beta → prod
       - release-*        # Date-based: release-2024.01.15 → prod
     branches:            # Only trigger for tags on these branches
-      - main
-      - master
+      - prod
 
   # ─────────────────────────────────────────────────────────────
   # MERGE REQUEST TRIGGERS - GitFlow Production Deployment
   # ─────────────────────────────────────────────────────────────
   merge_request:
     branches:
-      - main             # MR merged to main → prod
-      - master           # Legacy main branch → prod
-      - prod
+      - prod             # dev → prod merged → prod
     types:
       - merged           # Only on successful merge
 
@@ -56,15 +45,13 @@ on:
 environment_mapping:
   # Development
   develop: dev
-  # feature/*: dev
-  # feature/**: dev
+  feature/*: dev
+  feature/**: dev
   # Staging/QA
   release/*: staging
   hotfix/*: staging
   # Production (two paths)
   v*: prod             # Trunk-Based: tag push
   release-*: prod
-  main: prod           # GitFlow: MR merged
-  master: prod
   dev: dev
   prod: prod

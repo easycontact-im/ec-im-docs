@@ -38,10 +38,211 @@ quality_scripts:
 - echo "Results uploaded to SonarQube server"
 - echo "=== CODE ANALYSIS COMPLETED ==="
 deploy_scripts:
-- 'echo ''[INFO] Deployed by the ShiftLabs deploy engine (deploy: engine: shiftlabs in .kodeshift.yaml)'''
+- START_TIME=$(date +%s)
+- echo "=== DEPLOY STAGE - ArgoCD GitOps Deployment ==="
+- echo ""
+- echo "[1/5] Authenticating with ArgoCD server..."
+- |
+  yes | argocd login ${ARGOCD_SERVER} \
+    --insecure \
+    --username "${ARGOCD_USERNAME}" \
+    --password "${ARGOCD_PASSWORD}" \
+    --grpc-web 2>/dev/null || \
+  yes | argocd login ${ARGOCD_SERVER} \
+    --insecure \
+    --username "${ARGOCD_USERNAME}" \
+    --password "${ARGOCD_PASSWORD}" \
+    --plaintext 2>/dev/null
+- echo ""
+- echo "[2/5] Adding Git repository to ArgoCD..."
+- |
+  argocd repo add "https://${GIT_REPO_URL}" \
+    --name "${APP_NAME}-repo" \
+    --username "${GIT_USERNAME}" \
+    --password "${GIT_TOKEN}" \
+    --insecure-skip-server-verification \
+    --upsert \
+    --grpc-web 2>/dev/null || true
+- echo "Repository added/updated successfully"
+- echo ""
+- echo "[3/5] Creating/updating ArgoCD application..."
+- |
+  argocd app create "${ENV}-${APP_NAME}" \
+    --repo "https://${GIT_REPO_URL}" \
+    --path .kodeshift/chart \
+    --revision ${BRANCH_PIPELINE} \
+    --values "values-${ENV}.yaml" \
+    --dest-namespace ${NAMESPACE} \
+    --dest-name ${CLUSTER_NAME} \
+    --project ${ARGOCD_PROJECT} \
+    --helm-set "fullnameOverride=${APP_NAME}" \
+    --helm-set "image.repository=${REGISTRY}/${REGISTRY_REPO}/${APP_NAME}" \
+    --helm-set "image.tag=${ENV}-${IMAGE_TAG}" \
+    --sync-policy none \
+    --sync-option CreateNamespace=true \
+    --sync-retry-limit 5 \
+    --release-name ${APP_NAME} \
+    --upsert \
+    --grpc-web 2>/dev/null
+- echo "Application '${ENV}-${APP_NAME}' created/updated successfully"
+- echo ""
+- echo "[4/5] Triggering application sync..."
+- argocd app sync "${ENV}-${APP_NAME}" --grpc-web
+- echo ""
+- echo "[5/5] Waiting for deployment to be ready..."
+- |
+  argocd app wait "${ENV}-${APP_NAME}" \
+    --health \
+    --timeout 300 \
+    --grpc-web
+- echo "All resources are healthy"
+- echo ""
+- echo ""
+- echo "Deployment status summary..."
+- argocd app get "${ENV}-${APP_NAME}" --show-operation --grpc-web
+- echo ""
+- |
+  END_TIME=$(date +%s)
+  DURATION=$((END_TIME - START_TIME))
+  echo "Total deployment time: ${DURATION} seconds"
+- echo ""
+- echo "=== DEPLOYMENT COMPLETED ==="
+notify_scripts:
+- echo "=== NOTIFY STAGE - Jira & Slack Notification ==="
+- echo ""
+- cd /workspace
+- |
+  if [ "${ENV}" = "prod" ]; then
+    ENV_LABEL="Production"
+  else
+    ENV_LABEL="Development"
+  fi
+  echo "[1/4] Fetching previous image tag from Harbor..."
+  HARBOR_API="https://${REGISTRY}/api/v2.0/projects/${REGISTRY_REPO}/repositories/${APP_NAME}/artifacts"
+  HARBOR_AUTH="${HARBOR_USERNAME}:${HARBOR_PASSWORD}"
+  HARBOR_RESP=$(curl -s -u "${HARBOR_AUTH}" \
+    -H "Accept: application/json" \
+    "${HARBOR_API}?page=1&page_size=10&with_tag=true&with_scan_overview=false&with_label=false&with_accessory=false")
+  CURRENT_HASH=$(echo "${IMAGE_TAG}" | grep -oE '[a-f0-9]{7,}$')
+  PREV_COMMIT=$(echo "${HARBOR_RESP}" | grep -o '"name":"[^"]*"' | sed 's/"name":"//;s/"//' | grep "^${ENV}-" | grep -oE '[a-f0-9]{7,}$' | grep -v "^${CURRENT_HASH}$" | head -1)
+  echo "Current hash: ${CURRENT_HASH}"
+  echo "Previous commit hash: ${PREV_COMMIT}"
+  if [ -n "${PREV_COMMIT}" ]; then
+    echo "[2/4] Scanning commits since ${PREV_COMMIT}..."
+    MERGE_MSG=$(git log --merges "${PREV_COMMIT}..HEAD" --pretty=%B 2>/dev/null || git log --merges -10 --pretty=%B)
+  else
+    echo "[2/4] No previous revision found, scanning last 10 merges..."
+    MERGE_MSG=$(git log --merges -10 --pretty=%B 2>/dev/null || git log -10 --pretty=%B)
+  fi
+  TICKETS_FROM_COMMIT=$(echo "${MERGE_MSG}" | grep -oE '[A-Z]+-[0-9]+' | sort -u | tr '\n' ' ')
+  TICKETS_FROM_BRANCH=$(echo "${BRANCH_CODE}" | grep -oE '[A-Z]+-[0-9]+' | sort -u | tr '\n' ' ')
+  TICKETS=$(echo "${TICKETS_FROM_COMMIT} ${TICKETS_FROM_BRANCH}" | tr ' ' '\n' | sort -u | tr '\n' ' ' | xargs)
+  echo "All tickets: ${TICKETS}"
+  JIRA_URL_BASE="${JIRA_BASE_URL}"
+  JIRA_AUTH="${JIRA_USER_EMAIL}:${JIRA_API_TOKEN}"
+  BOARD_URL="${JIRA_URL_BASE}/jira/software/projects/EC/boards"
+  ISSUE_LINES=""
+  if [ -z "${TICKETS}" ]; then
+    ISSUE_LINES=":warning: No Jira tickets found in branch name or commit message."
+  else
+    for TICKET in ${TICKETS}; do
+      RESPONSE=$(curl -s -u "${JIRA_AUTH}" \
+        -H "Accept: application/json" \
+        "${JIRA_URL_BASE}/rest/api/3/issue/${TICKET}")
+      SUMMARY=$(echo "${RESPONSE}" | grep -o '"summary":"[^"]*"' | head -1 | sed 's/"summary":"//;s/"//')
+      TYPE=$(echo "${RESPONSE}" | grep -o '"issuetype":{[^}]*"name":"[^"]*"' | grep -o '"name":"[^"]*"$' | sed 's/"name":"//;s/"//')
+      TICKET_URL="${JIRA_URL_BASE}/browse/${TICKET}"
+      if [ -n "${SUMMARY}" ]; then
+        ISSUE_LINES="${ISSUE_LINES}:white_check_mark: <${TICKET_URL}|[${TICKET}]> ${SUMMARY} (${TYPE})\\n"
+      else
+        ISSUE_LINES="${ISSUE_LINES}:x: ${TICKET} - Could not fetch details\\n"
+      fi
+    done
+  fi
+  NOW=$(date -u +"%H:%M")
+  SLACK_TEXT=":rocket: *Deployment Successful*\n\n*Environment:* ${ENV_LABEL}   *App:* ${APP_NAME}\n*Branch:* \`${BRANCH_CODE}\`   *Image Tag:* \`${IMAGE_TAG}\`\n\n*Included Issues:*\n${ISSUE_LINES}"
+  curl -s -X POST \
+    -H "Content-Type: application/json" \
+    -d "{\"text\": \"${SLACK_TEXT}\"}" \
+    "${SLACK_WEBHOOK_URL}"
+  echo ""
+  echo "=== NOTIFY COMPLETED ==="
 security_scripts:
-- echo "=== GITLEAKS - Secret Detection ==="
-- "cd /workspace\nREPORT_PATH=\"/workspace/gitleaks-report.json\"\n\nset +e\ngitleaks detect --source \"/workspace\" --report-path \"${REPORT_PATH}\" --report-format json --log-level info\nSCAN_EXIT=$?\nset -e\n\nif [ ${SCAN_EXIT} -eq 0 ]; then\n  echo \"[PASS] No secrets detected - Repository is clean\"\n  exit 0\nelif [ -f \"${REPORT_PATH}\" ]; then\n  echo \"\"\n  echo \"[FAIL] SECRETS DETECTED!\"\n  echo \"═════════════════════════════════════════════════════════════════════\"\n  \n  COUNT=$(grep -c '\"RuleID\"' \"${REPORT_PATH}\" 2>/dev/null || echo \"0\")\n  echo \"\"\n  echo \"╔═══════════════════════════════════════════════════════════════════╗\"\n  printf \"║  Found %-3s Secret(s)                                              ║\\n\" \"${COUNT}\"\n  echo \"╚═══════════════════════════════════════════════════════════════════╝\"\n  echo \"\"\n  \n  RULE=$(grep '\"RuleID\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"RuleID\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  DESC=$(grep\
-  \ '\"Description\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"Description\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  FILE=$(grep '\"File\"' \"${REPORT_PATH}\" 2>/dev/null | grep -v SymlinkFile | head -1 | sed 's/.*\"File\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  LINE=$(grep '\"StartLine\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"StartLine\": \\([0-9]*\\).*/\\1/' || echo \"N/A\")\n  SECRET=$(grep '\"Secret\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"Secret\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  COMMIT=$(grep '\"Commit\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"Commit\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  AUTHOR=$(grep '\"Author\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"Author\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  EMAIL=$(grep '\"Email\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"Email\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  DATE=$(grep '\"Date\"' \"${REPORT_PATH}\"\
-  \ 2>/dev/null | head -1 | sed 's/.*\"Date\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  LINK=$(grep '\"Link\"' \"${REPORT_PATH}\" 2>/dev/null | head -1 | sed 's/.*\"Link\": \"\\([^\"]*\\)\".*/\\1/' || echo \"N/A\")\n  \n  if [ ${#DESC} -gt 44 ]; then\n    DESC=\"${DESC:0:44}...\"\n  fi\n  \n  if [ ${#SECRET} -gt 44 ]; then\n    SECRET=\"${SECRET:0:44}...\"\n  fi\n  \n  if [ ${#COMMIT} -gt 12 ]; then\n    COMMIT=\"${COMMIT:0:12}\"\n  fi\n  \n  if [ ${#LINK} -gt 44 ]; then\n    LINK=\"${LINK:0:44}...\"\n  fi\n  \n  echo \"┌───────────────┬─────────────────────────────────────────────────┐\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Rule ID\" \"${RULE}\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Description\" \"${DESC}\"\n  echo \"├───────────────┼─────────────────────────────────────────────────┤\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Location\" \"${FILE}:${LINE}\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Secret\" \"${SECRET}\"\n  echo \"├───────────────┼─────────────────────────────────────────────────┤\"\
-  \n  printf \"│ %-13s │ %-47s │\\n\" \"Commit\" \"${COMMIT}\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Author\" \"${AUTHOR}\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Email\" \"${EMAIL}\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Date\" \"${DATE}\"\n  printf \"│ %-13s │ %-47s │\\n\" \"Link\" \"${LINK}\"\n  echo \"└───────────────┴─────────────────────────────────────────────────┘\"\n  echo \"\"\n  \n  echo \"═════════════════════════════════════════════════════════════════════\"\n  echo \"\"\n  echo \"Actions Required:\"\n  echo \"  1. Remove secrets from repository\"\n  echo \"  2. Rotate exposed credentials immediately\"\n  echo \"  3. Full report: ${REPORT_PATH}\"\n  exit 1\nelse\n  echo \"[ERROR] Scan failed - no report generated\"\n  exit 1\nfi\n"
+  - echo "=== GITLEAKS - Secret Detection ==="
+  - |
+    cd /workspace
+    REPORT_PATH="/workspace/gitleaks-report.json"
+    
+    set +e
+    gitleaks detect --source "/workspace" --report-path "${REPORT_PATH}" --report-format json --log-level info
+    SCAN_EXIT=$?
+    set -e
+    
+    if [ ${SCAN_EXIT} -eq 0 ]; then
+      echo "[PASS] No secrets detected - Repository is clean"
+      exit 0
+    elif [ -f "${REPORT_PATH}" ]; then
+      echo ""
+      echo "[FAIL] SECRETS DETECTED!"
+      echo "═════════════════════════════════════════════════════════════════════"
+      
+      COUNT=$(grep -c '"RuleID"' "${REPORT_PATH}" 2>/dev/null || echo "0")
+      echo ""
+      echo "╔═══════════════════════════════════════════════════════════════════╗"
+      printf "║  Found %-3s Secret(s)                                              ║\n" "${COUNT}"
+      echo "╚═══════════════════════════════════════════════════════════════════╝"
+      echo ""
+      
+      RULE=$(grep '"RuleID"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"RuleID": "\([^"]*\)".*/\1/' || echo "N/A")
+      DESC=$(grep '"Description"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"Description": "\([^"]*\)".*/\1/' || echo "N/A")
+      FILE=$(grep '"File"' "${REPORT_PATH}" 2>/dev/null | grep -v SymlinkFile | head -1 | sed 's/.*"File": "\([^"]*\)".*/\1/' || echo "N/A")
+      LINE=$(grep '"StartLine"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"StartLine": \([0-9]*\).*/\1/' || echo "N/A")
+      SECRET=$(grep '"Secret"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"Secret": "\([^"]*\)".*/\1/' || echo "N/A")
+      COMMIT=$(grep '"Commit"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"Commit": "\([^"]*\)".*/\1/' || echo "N/A")
+      AUTHOR=$(grep '"Author"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"Author": "\([^"]*\)".*/\1/' || echo "N/A")
+      EMAIL=$(grep '"Email"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"Email": "\([^"]*\)".*/\1/' || echo "N/A")
+      DATE=$(grep '"Date"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"Date": "\([^"]*\)".*/\1/' || echo "N/A")
+      LINK=$(grep '"Link"' "${REPORT_PATH}" 2>/dev/null | head -1 | sed 's/.*"Link": "\([^"]*\)".*/\1/' || echo "N/A")
+      
+      if [ ${#DESC} -gt 44 ]; then
+        DESC="${DESC:0:44}..."
+      fi
+      
+      if [ ${#SECRET} -gt 44 ]; then
+        SECRET="${SECRET:0:44}..."
+      fi
+      
+      if [ ${#COMMIT} -gt 12 ]; then
+        COMMIT="${COMMIT:0:12}"
+      fi
+      
+      if [ ${#LINK} -gt 44 ]; then
+        LINK="${LINK:0:44}..."
+      fi
+      
+      echo "┌───────────────┬─────────────────────────────────────────────────┐"
+      printf "│ %-13s │ %-47s │\n" "Rule ID" "${RULE}"
+      printf "│ %-13s │ %-47s │\n" "Description" "${DESC}"
+      echo "├───────────────┼─────────────────────────────────────────────────┤"
+      printf "│ %-13s │ %-47s │\n" "Location" "${FILE}:${LINE}"
+      printf "│ %-13s │ %-47s │\n" "Secret" "${SECRET}"
+      echo "├───────────────┼─────────────────────────────────────────────────┤"
+      printf "│ %-13s │ %-47s │\n" "Commit" "${COMMIT}"
+      printf "│ %-13s │ %-47s │\n" "Author" "${AUTHOR}"
+      printf "│ %-13s │ %-47s │\n" "Email" "${EMAIL}"
+      printf "│ %-13s │ %-47s │\n" "Date" "${DATE}"
+      printf "│ %-13s │ %-47s │\n" "Link" "${LINK}"
+      echo "└───────────────┴─────────────────────────────────────────────────┘"
+      echo ""
+      
+      echo "═════════════════════════════════════════════════════════════════════"
+      echo ""
+      echo "Actions Required:"
+      echo "  1. Remove secrets from repository"
+      echo "  2. Rotate exposed credentials immediately"
+      echo "  3. Full report: ${REPORT_PATH}"
+      exit 1
+    else
+      echo "[ERROR] Scan failed - no report generated"
+      exit 1
+    fi

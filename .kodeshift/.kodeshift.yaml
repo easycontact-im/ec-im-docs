@@ -3,9 +3,8 @@ stages:
 - analysis
 - build
 - deploy
+- notify
 includes:
 - pipeline/.kodeshift-pipeline.yaml
 - pipeline/.kodeshift-common.yaml
 - pipeline/.kodeshift-trigger.yaml
-deploy:
-  engine: shiftlabs
