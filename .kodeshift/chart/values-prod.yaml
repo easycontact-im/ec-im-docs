@@ -6,6 +6,7 @@ fullnameOverride: ${APP_NAME}
 image:
   repository: ${REGISTRY}/${REGISTRY_REPO}/${APP_NAME}
   tag: ${IMAGE_TAG}
+  pullPolicy: Always
 
 replicaCount: 1
 
@@ -23,16 +24,10 @@ ExternalSecret:
   # Azure Key Vault specific
   vaultUrl: ""
 
-image:
-  repository: nginx
-  pullPolicy: Always
-  tag: ""
-
 imagePullSecrets:
   - name: easycontact-harbor-registry-secret
 
 nameOverride: ""
-fullnameOverride: ""
 
 serviceAccount:
   create: true
