@@ -1,0 +1,11 @@
+stages:
+- gitleaks
+- analysis
+- build
+- deploy
+includes:
+- pipeline/.kodeshift-pipeline.yaml
+- pipeline/.kodeshift-common.yaml
+- pipeline/.kodeshift-trigger.yaml
+deploy:
+  engine: shiftlabs

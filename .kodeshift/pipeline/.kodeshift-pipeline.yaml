@@ -1,0 +1,70 @@
+gitleaks:
+  stage: gitleaks
+  image:
+    env: []
+    args: []
+    name: shiftlabsdev/gitleaks:latest
+    command: []
+  script:
+  - "@security_scripts"
+  init:
+  - "@clone_scripts"
+  environments:
+  - '*'
+  allow_fail: false
+  parallel_execution: false
+  timeout: 300
+  trigger: auto
+analysis:
+  stage: analysis
+  image:
+    env: []
+    args: []
+    name: shiftlabsdev/sonar-scanner-cli:latest
+    command: []
+  script:
+  - "@quality_scripts"
+  init:
+  - "@clone_scripts"
+  environments:
+  - '*'
+  allow_fail: false
+  parallel_execution: false
+  trigger: auto
+build:
+  stage: build
+  image:
+    env:
+    - name: DOCKER_CONFIG
+      value: /kaniko/.docker
+    args:
+    - --dockerfile=/workspace/Dockerfile
+    - --context=dir:///workspace/
+    - --destination=${REGISTRY}/${REGISTRY_REPO}/${APP_NAME}:${ENV}-${IMAGE_TAG}
+    name: shiftlabsdev/kaniko-executor:latest
+    command:
+    - /kaniko/executor
+  script: []
+  init:
+  - "@clone_scripts"
+  environments:
+  - '*'
+  allow_fail: false
+  parallel_execution: false
+  timeout: 900
+  trigger: auto
+deploy:
+  stage: deploy
+  image:
+    env: []
+    args: []
+    name: shiftlabsdev/builder:latest
+    command: []
+  script:
+  - "@deploy_scripts"
+  init: []
+  environments:
+  - '*'
+  allow_fail: false
+  parallel_execution: false
+  trigger: auto

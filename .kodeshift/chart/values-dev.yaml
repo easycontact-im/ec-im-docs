@@ -1,0 +1,8 @@
+kind: deployment
+chart:
+  name: ec-im-docs
+  version: latest
+fullnameOverride: ${APP_NAME}
+image:
+  repository: ${REGISTRY}/${REGISTRY_REPO}/${APP_NAME}
+  tag: ${IMAGE_TAG}

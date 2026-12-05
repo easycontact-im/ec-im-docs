@@ -1,0 +1,89 @@
+1. Get the application URL by running these commands:
+{{- if and .Values.ingress .Values.ingress.enabled }}
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else if contains "NodePort" .Values.service.type }}
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "deployment.fullname" . }})
+  export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.service.type }}
+     NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+           You can watch the status of by running 'kubectl get --namespace {{ .Release.Namespace }} svc -w {{ include "deployment.fullname" . }}'
+  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "deployment.fullname" . }} --template "{{"{{ range (index .status.loadBalancer.ingress 0) }}{{.}}{{ end }}"}}")
+  echo http://$SERVICE_IP:{{ index .Values.service.ports 0 "port" }}
+{{- else if contains "ClusterIP" .Values.service.type }}
+  export POD_NAME=$(kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "deployment.name" . }},app.kubernetes.io/instance={{ .Release.Name }}" -o jsonpath="{.items[0].metadata.name}")
+  export CONTAINER_PORT=$(kubectl get pod --namespace {{ .Release.Namespace }} $POD_NAME -o jsonpath="{.spec.containers[0].ports[0].containerPort}")
+  echo "Visit http://127.0.0.1:8080 to use your application"
+  kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
+{{- end }}
+
+2. Get pod status:
+  kubectl get pods --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "deployment.name" . }},app.kubernetes.io/instance={{ .Release.Name }}"
+
+3. View logs:
+  kubectl logs --namespace {{ .Release.Namespace }} -l "app.kubernetes.io/name={{ include "deployment.name" . }},app.kubernetes.io/instance={{ .Release.Name }}"
+
+{{- if and .Values.autoscaling .Values.autoscaling.enabled }}
+4. Autoscaling is enabled ({{ .Values.autoscaling.type }}):
+  - Min replicas: {{ .Values.autoscaling.minReplicas }}
+  - Max replicas: {{ .Values.autoscaling.maxReplicas }}
+  - Target CPU: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}%
+  - Target Memory: {{ .Values.autoscaling.targetMemoryUtilizationPercentage }}%
+{{- end }}
+
+{{- if and .Values.ExternalSecret .Values.ExternalSecret.enabled }}
+5. External Secret is enabled ({{ .Values.ExternalSecret.type }}):
+  - Secret store: {{ .Values.ExternalSecret.name }}
+  - Verify secret: kubectl get secret {{ include "deployment.fullname" . }} -n {{ .Release.Namespace }}
+{{- end }}
+
+{{- if and .Values.podDisruptionBudget .Values.podDisruptionBudget.enabled }}
+6. PodDisruptionBudget is enabled:
+  - Check PDB status: kubectl get pdb {{ include "deployment.fullname" . }} -n {{ .Release.Namespace }}
+{{- end }}
+
+{{- if and .Values.networkPolicy .Values.networkPolicy.enabled }}
+7. NetworkPolicy is enabled:
+  - Check network policies: kubectl get networkpolicy {{ include "deployment.fullname" . }} -n {{ .Release.Namespace }}
+{{- end }}
+
+{{- if and .Values.ingressGRPC .Values.ingressGRPC.enabled }}
+gRPC Ingress:
+{{- range $host := .Values.ingressGRPC.hosts }}
+  {{- range .paths }}
+  grpc{{ if $.Values.ingressGRPC.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+  - Controller: {{ .Values.ingressGRPC.controllerType | default "haproxy" }}
+{{- end }}
+
+{{- if and .Values.configmap .Values.configmap.enabled }}
+ConfigMap:
+  - Name: {{ include "deployment.fullname" . }}
+  {{- if .Values.configmap.fileData }}
+  - Mounted files:
+  {{- range .Values.configmap.fileData }}
+    - {{ .mountPath }}/{{ .fileName }}
+  {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- if and .Values.ingress .Values.ingress.enabled }}
+Ingress Controller: {{ .Values.ingress.controllerType | default "haproxy" }}
+{{- end }}
+
+{{- if and .Values.metrics (or (and .Values.metrics.serviceMonitor .Values.metrics.serviceMonitor.enabled) (and .Values.metrics.podMonitor .Values.metrics.podMonitor.enabled)) }}
+Metrics:
+  {{- if and .Values.metrics.serviceMonitor .Values.metrics.serviceMonitor.enabled }}
+  - ServiceMonitor: kubectl get servicemonitor {{ include "deployment.fullname" . }} -n {{ .Release.Namespace }}
+  {{- end }}
+  {{- if and .Values.metrics.podMonitor .Values.metrics.podMonitor.enabled }}
+  - PodMonitor: kubectl get podmonitor {{ include "deployment.fullname" . }} -n {{ .Release.Namespace }}
+  {{- end }}
+{{- end }}
+
+For more information, visit: https://github.com/shiftlabs/helm-library
