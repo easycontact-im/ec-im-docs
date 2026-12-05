@@ -137,6 +137,16 @@ export const ICONS: Record<string, string> = {
   webhook: 'webhook',
   wifi: 'wifi',
   windows: 'monitor',
+  // the pages' own icons (frontmatter), drawn in the sidebar
+  house: 'house',
+  play: 'play',
+  shapes: 'shapes',
+  shield: 'shield',
+  sparkles: 'sparkles',
+  'users-rectangle': 'contact',
+  // the layout's own icons
+  'align-left': 'text-align-start',
+  'chevron-left': 'chevron-left',
   // the callouts' own icons
   info: 'info',
   lightbulb: 'lightbulb',
