@@ -116,6 +116,9 @@ function openSearch() {
 }
 
 document.querySelector('[data-search-open]')?.addEventListener('click', openSearch)
+// the shortcut as the keyboard writes it: Ctrl K, ⌘K on a Mac
+const shortcut = document.querySelector('[data-shortcut]')
+if (shortcut && /Mac|iPhone|iPad/.test(navigator.platform)) shortcut.textContent = '⌘K'
 document.addEventListener('keydown', (event) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '')
   if ((event.key === '/' && !typing) || (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey))) {

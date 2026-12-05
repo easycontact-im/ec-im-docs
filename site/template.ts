@@ -23,7 +23,24 @@ export interface PageView {
   next?: NavPage & { title: string };
 }
 
-export function layout(page: PageView, nav: Navigation, config: SiteConfig, titles: Map<string, string>): string {
+/** LinkedIn's mark (Simple Icons, CC0: https://simpleicons.org/?q=linkedin); Lucide 1.x has no brand icons */
+const SOCIAL_ICONS: Record<string, string> = {
+  linkedin:
+    '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>',
+};
+
+/**
+ * The page. The look is Mintlify's "mint" theme, which the site had before EA-262 (owner, 5 Dec 2026): a two-row
+ * header (logo, search in the middle, Support, Dashboard, theme; the section tabs under it), the sidebar with each
+ * page's icon and the current page on a tinted background, cards with a bare icon, "On this page" on the right.
+ */
+export function layout(
+  page: PageView,
+  nav: Navigation,
+  config: SiteConfig,
+  titles: Map<string, string>,
+  icons: Map<string, string> = new Map(),
+): string {
   const tabs = nav.tabs
     .map((t) => `<a href="${t.url}"${t.tab === page.tab ? ' aria-current="true"' : ''}>${escapeHtml(t.tab)}</a>`)
     .join('');
@@ -33,26 +50,38 @@ export function layout(page: PageView, nav: Navigation, config: SiteConfig, titl
       (g) =>
         `<div class="nav-group"><div class="nav-group-title">${escapeHtml(g.group)}</div><ul>` +
         g.pages
-          .map((p) => `<li><a href="${p.url}"${p.path === page.path ? ' aria-current="page"' : ''}>${escapeHtml(titles.get(p.path) ?? p.path)}</a></li>`)
+          .map((p) => {
+            const name = icons.get(p.path);
+            const current = p.path === page.path ? ' aria-current="page"' : '';
+            return `<li><a href="${p.url}"${current}>${name ? icon(name, 'icon nav-icon') : ''}<span>${escapeHtml(titles.get(p.path) ?? p.path)}</span></a></li>`;
+          })
           .join('') +
         '</ul></div>',
     )
     .join('');
   const toc = page.headings.length
-    ? `<aside class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ul>${page.headings
+    ? `<aside class="toc" aria-label="On this page"><div class="toc-title">${icon('align-left')}On this page</div><ul>${page.headings
         .map((h) => `<li class="toc-${h.level}"><a href="#${h.id}">${escapeHtml(h.text)}</a></li>`)
         .join('')}</ul></aside>`
     : '<aside class="toc" aria-hidden="true"></aside>';
   const pager =
     page.prev || page.next
       ? `<nav class="pager" aria-label="Previous and next page">${
-          page.prev ? `<a class="prev" href="${page.prev.url}"><span>Previous</span>${escapeHtml(page.prev.title)}</a>` : '<span></span>'
-        }${page.next ? `<a class="next" href="${page.next.url}"><span>Next</span>${escapeHtml(page.next.title)}</a>` : ''}</nav>`
+          page.prev
+            ? `<a class="prev" href="${page.prev.url}"><span class="sr-only">Previous: </span>${icon('chevron-left')}${escapeHtml(page.prev.title)}</a>`
+            : '<span></span>'
+        }${page.next ? `<a class="next" href="${page.next.url}"><span class="sr-only">Next: </span>${escapeHtml(page.next.title)}${icon('chevron-right')}</a>` : ''}</nav>`
       : '';
   const links = (config.navbar?.links ?? []).map((l) => `<a class="nav-link" href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a>`).join('');
   const primary = config.navbar?.primary
-    ? `<a class="button" href="${escapeHtml(config.navbar.primary.href)}">${escapeHtml(config.navbar.primary.label)}</a>`
+    ? `<a class="button" href="${escapeHtml(config.navbar.primary.href)}">${escapeHtml(config.navbar.primary.label)}${icon('chevron-right')}</a>`
     : '';
+  const socials = Object.entries(config.footer?.socials ?? {})
+    .map(([name, href]) => {
+      const label = name[0].toUpperCase() + name.slice(1);
+      return `<a href="${escapeHtml(href)}" rel="noopener" aria-label="${escapeHtml(label)}">${SOCIAL_ICONS[name] ?? escapeHtml(label)}</a>`;
+    })
+    .join('');
   const title = page.path === 'index' ? `${config.name} Docs` : `${page.title} · ${config.name} Docs`;
   const description = page.description || `${config.name} documentation`;
   return `<!doctype html>
@@ -74,14 +103,15 @@ export function layout(page: PageView, nav: Navigation, config: SiteConfig, titl
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="top"><div class="top-inner">
-  <button type="button" class="icon-button menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">${icon('menu')}</button>
-  <a class="logo" href="/" aria-label="${escapeHtml(config.name)} Docs home"><img class="logo-light" src="/images/logo-light.png" alt="" width="120" height="25"><img class="logo-dark" src="/images/logo-dark.png" alt="" width="120" height="25"></a>
-  <nav class="tabs-nav" aria-label="Sections">${tabs}</nav>
-  <button type="button" class="search-button" data-search-open aria-haspopup="dialog">${icon('search')}<span>Search</span><kbd>/</kbd></button>
-  <button type="button" class="icon-button" data-theme-toggle aria-label="Switch theme">${icon('moon', 'icon theme-dark')}${icon('sun', 'icon theme-light')}</button>
-  ${links}${primary}
-</div></header>
+<header class="top">
+  <div class="top-row"><div class="top-inner">
+    <button type="button" class="icon-button menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">${icon('menu')}</button>
+    <a class="logo" href="/" aria-label="${escapeHtml(config.name)} Docs home"><img class="logo-light" src="/images/logo-light.png" alt="" width="120" height="25"><img class="logo-dark" src="/images/logo-dark.png" alt="" width="120" height="25"></a>
+    <button type="button" class="search-button" data-search-open aria-haspopup="dialog">${icon('search')}<span>Search...</span><kbd data-shortcut>Ctrl K</kbd></button>
+    <div class="top-actions">${links}${primary}<button type="button" class="icon-button" data-theme-toggle aria-label="Switch theme">${icon('moon', 'icon theme-dark')}${icon('sun', 'icon theme-light')}</button></div>
+  </div></div>
+  <div class="top-tabs"><nav class="tabs-nav top-inner" aria-label="Sections">${tabs}</nav></div>
+</header>
 <div class="layout">
   <nav class="sidebar" id="sidebar" aria-label="${escapeHtml(page.tab)}"><div class="sidebar-tabs">${tabs}</div>${sidebar}</nav>
   <main id="content" tabindex="-1">
@@ -91,13 +121,11 @@ export function layout(page: PageView, nav: Navigation, config: SiteConfig, titl
       ${page.description ? `<p class="lead">${escapeHtml(page.description)}</p>` : ''}
       ${page.html}
       ${pager}
+      <footer class="bottom"><div class="socials">${socials}</div><span>© ${new Date().getUTCFullYear()} ${escapeHtml(config.name)}</span></footer>
     </article>
   </main>
   ${toc}
 </div>
-<footer class="bottom"><span>© ${new Date().getUTCFullYear()} ${escapeHtml(config.name)}</span>${Object.entries(config.footer?.socials ?? {})
-    .map(([name, href]) => `<a href="${escapeHtml(href)}" rel="noopener">${escapeHtml(name[0].toUpperCase() + name.slice(1))}</a>`)
-    .join('')}</footer>
 <dialog class="search" aria-label="Search the documentation">
   <form method="dialog" role="search"><label class="search-field">${icon('search')}<span class="sr-only">Search</span><input type="search" name="q" placeholder="Search the docs" autocomplete="off" spellcheck="false"></label></form>
   <ul class="results" role="listbox" aria-label="Results"></ul>

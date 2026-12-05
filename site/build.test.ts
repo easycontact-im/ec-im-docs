@@ -26,7 +26,7 @@ function site(pages: Record<string, string>, docs: object): string {
 
 const NAV = { navigation: { tabs: [{ tab: 'Docs', groups: [{ group: 'Start', pages: ['index', 'guides/teams'] }] }] } };
 const INDEX = '---\ntitle: "Home"\ndescription: "Start here"\n---\n\nSee [teams](/guides/teams#roles).\n\n```bash\necho hi\n```\n';
-const TEAMS = '---\ntitle: Teams\n---\n\n## Roles\n\n<Note>Owners manage.</Note>\n\n![logo](/images/logo-light.png)\n';
+const TEAMS = '---\ntitle: Teams\nicon: users\n---\n\n## Roles\n\n<Note>Owners manage.</Note>\n\n![logo](/images/logo-light.png)\n';
 
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), 'ea-docs-'));
@@ -41,15 +41,17 @@ describe('build', () => {
     const home = readFileSync(join(out, 'index.html'), 'utf8');
     expect(home).toContain('<title>EasyAlert Docs</title>');
     expect(home).toContain('<link rel="canonical" href="https://docs.easyalert.io/">');
-    expect(home).toContain('<a class="next" href="/guides/teams"><span>Next</span>Teams</a>');
+    expect(home).toContain('<a class="next" href="/guides/teams"><span class="sr-only">Next: </span>Teams<svg');
     expect(home).toContain('--shiki-dark'); // shiki's dual themes
     const teams = readFileSync(join(out, 'guides', 'teams.html'), 'utf8');
     expect(teams).toContain('<title>Teams · EasyAlert Docs</title>');
-    expect(teams).toContain('<a href="/guides/teams" aria-current="page">Teams</a>');
+    // the sidebar draws a page's frontmatter icon before its title; a page without one has none
+    expect(teams).toMatch(/<a href="\/guides\/teams" aria-current="page"><svg [^>]*class="icon nav-icon"[\s\S]*?<\/svg><span>Teams<\/span><\/a>/);
+    expect(teams).toContain('<a href="/"><span>Home</span></a>');
     expect(teams).toContain('<li class="toc-2"><a href="#roles">Roles</a></li>');
     expect(JSON.parse(readFileSync(join(out, 'search-index.json'), 'utf8'))).toContainEqual({ t: 'Teams', h: 'Roles', u: '/guides/teams#roles', x: 'Owners manage.' });
     expect(readFileSync(join(out, 'sitemap.xml'), 'utf8')).toContain('<loc>https://docs.easyalert.io/guides/teams</loc>');
-    for (const file of ['404.html', 'robots.txt', 'assets/style.css', 'assets/app.js', 'assets/search.js', 'assets/fonts/Geist-Variable.woff2', 'images/logo-light.png']) {
+    for (const file of ['404.html', 'robots.txt', 'assets/style.css', 'assets/app.js', 'assets/search.js', 'assets/fonts/Inter-latin.woff2', 'assets/fonts/Inter-latin-ext.woff2', 'assets/fonts/GeistMono-Variable.woff2', 'images/logo-light.png']) {
       expect(existsSync(join(out, file)), file).toBe(true);
     }
     // the browser's search module is search.ts without its types
@@ -92,6 +94,13 @@ describe('build', () => {
       'docs.json redirect: /guides/teams is a page',
       'docs.json redirect: "x" is not an address',
       'broken link: docs.json redirects → /nowhere (no such page)',
+    ]);
+  });
+
+  it('refuses a page whose frontmatter names an icon it cannot draw', async () => {
+    const root = site({ index: INDEX.replace('title: "Home"', 'title: "Home"\nicon: no-such-icon'), 'guides/teams': TEAMS }, NAV);
+    expect((await build(root, join(root, 'dist'))).errors).toEqual([
+      'index.mdx:1: the frontmatter\'s icon: no Lucide icon is mapped for "no-such-icon" (site/icons.ts)',
     ]);
   });
 

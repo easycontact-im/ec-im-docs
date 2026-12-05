@@ -4,8 +4,8 @@
  * It stops, listing every problem at once, when a page is not in docs.json (or docs.json names a missing page), a page
  * has no title, a tag is not a known component, an icon is not mapped, or an internal link reaches no page or heading.
  * Output: one .html per page at its address (served as /path), 404.html, the API reference from
- * api-reference/openapi.json, search-index.json, sitemap.xml, robots.txt, and the assets (style, script, Geist fonts,
- * images). Nothing in dist/ loads from another host.
+ * api-reference/openapi.json, search-index.json, sitemap.xml, robots.txt, and the assets (style, script, Inter and Geist
+ * Mono fonts, images). Nothing in dist/ loads from another host.
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
@@ -18,6 +18,7 @@ import { fileOf, readNavigation, urlOf, neighbours, type SiteConfig } from './na
 import { brokenLinks, type PageLinks, type Target } from './links.ts';
 import { entriesOf, type SearchEntry } from './search.ts';
 import { operations } from './openapi.ts';
+import { icon } from './icons.ts';
 import { layout, notFound, redirect, SITE_URL, type PageView } from './template.ts';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -89,6 +90,8 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
   for (const path of onDisk) if (!listed.has(path)) errors.push(`${path}.mdx is not in docs.json`);
 
   const titles = new Map<string, string>();
+  /** a page's frontmatter icon, drawn before its title in the sidebar */
+  const icons = new Map<string, string>();
   const rendered = new Map<string, { title: string; description: string; html: string; headings: Heading[]; links: string[] }>();
   for (const op of apiOps) {
     titles.set(op.page, op.title);
@@ -106,6 +109,15 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
       if (!parsed.frontmatter.title) throw new PageError(file, 1, 'the frontmatter has no title');
       const result = renderer.render(parsed.body, file);
       titles.set(page.path, parsed.frontmatter.title);
+      const pageIcon = parsed.frontmatter.icon;
+      if (pageIcon) {
+        try {
+          icon(pageIcon);
+        } catch (error) {
+          throw new PageError(file, 1, `the frontmatter's icon: ${(error as Error).message}`);
+        }
+        icons.set(page.path, pageIcon);
+      }
       rendered.set(page.path, { title: parsed.frontmatter.title, description: parsed.frontmatter.description ?? '', ...result });
     } catch (error) {
       errors.push((error as Error).message);
@@ -144,7 +156,7 @@ export async function build(root = ROOT, out = join(root, 'dist')): Promise<Buil
     };
     const target = join(out, fileOf(page.path));
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, layout(view, nav, config, titles));
+    writeFileSync(target, layout(view, nav, config, titles, icons));
     search.push(...entriesOf(r.title, page.url, r.html));
   }
   for (const r of redirects) {
@@ -180,7 +192,9 @@ function copyAssets(root: string, out: string): void {
   writeFileSync(join(assets, 'search.js'), stripTypeScriptTypes(readFileSync(join(ROOT, 'site', 'search.ts'), 'utf8')));
   // the geist package exports no package.json (its exports map), so its files are read from node_modules
   const geist = join(ROOT, 'node_modules', 'geist', 'dist', 'fonts');
-  cpSync(join(geist, 'geist-sans', 'Geist-Variable.woff2'), join(assets, 'fonts', 'Geist-Variable.woff2'));
+  // Inter, the text face (Mintlify's, which the site looked like before EA-262): Latin and Latin Extended (Turkish names)
+  const inter = join(ROOT, 'node_modules', '@fontsource-variable', 'inter', 'files');
+  for (const subset of ['latin', 'latin-ext']) cpSync(join(inter, `inter-${subset}-wght-normal.woff2`), join(assets, 'fonts', `Inter-${subset}.woff2`));
   cpSync(join(geist, 'geist-mono', 'GeistMono-Variable.woff2'), join(assets, 'fonts', 'GeistMono-Variable.woff2'));
 }
 
