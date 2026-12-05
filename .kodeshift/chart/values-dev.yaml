@@ -2,10 +2,10 @@ kind: deployment
 chart:
   name: ec-im-docs
   version: latest
-fullnameOverride: ${APP_NAME}
+fullnameOverride: ec-im-docs
 image:
-  repository: ${REGISTRY}/${REGISTRY_REPO}/${APP_NAME}
-  tag: ${IMAGE_TAG}
+  repository: tr-ist-harbor.easycontact.ai/easycontactai/ec-im-docs
+  tag: dev-dev-44f5544
   pullPolicy: Always
 
 replicaCount: 1
@@ -14,7 +14,7 @@ ExternalSecret:
   enabled: false
   type: hashicorp
   # Supported types: hashicorp, aws, gcp, azure
-  kvPath: 
+  kvPath:
     - easycontact/dev/
   name: vault-development
   # AWS Secrets Manager specific
@@ -64,7 +64,7 @@ securityContext: {}
 service:
   type: ClusterIP
   loadBalancerIP: ""
-  ports: 
+  ports:
     - port: 80
       targetPort: 8080
       name: http
