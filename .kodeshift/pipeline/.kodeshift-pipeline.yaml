@@ -84,6 +84,7 @@ build:
   timeout: 900
   trigger: auto
 deploy:
+  engine: shiftlabs
   stage: deploy
   image:
     env: []
