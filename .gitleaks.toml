@@ -1,0 +1,21 @@
+# Gitleaks (Kodeshift's gitleaks stage runs `gitleaks detect --source /workspace` over the whole history and reads this
+# file). https://github.com/gitleaks/gitleaks#configuration
+# The default rules stay. The pages show requests with made-up values; only those placeholders are allowed, and only in
+# pages (condition AND: the path and the value must both match), so a real token pasted into a page still fails.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder credentials in the pages' examples, not secrets (5 Dec 2026)"
+condition = "AND"
+paths = [
+  '''\.mdx?$''',
+]
+regexTarget = "secret"
+regexes = [
+  # your_webhook_secret_here, your_webhook_secret, YOUR_API_KEY, ...
+  '''(?i)^your_[a-z_]+$''',
+  # Slack's documented example webhook (zeros and X's)
+  '''^https://hooks\.slack\.com/services/T0+/B0+/X+$''',
+]

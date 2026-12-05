@@ -49,6 +49,10 @@ and a unit test fails when the copy is stale. Each operation becomes a page unde
 port 8080 (`nginx.conf`: `/path` from `path.html`, a trailing slash redirected, `404.html`, a Content-Security-Policy
 allowing this site only, `/health`).
 
+Kodeshift (the `kodeshift` branch, the same layout as ec-im-status) builds and deploys it: a push to `dev` goes to
+`dev-docs.easyalert.io`, a merge into `prod` to `docs.easyalert.io`. The project's `DOCKERFILE` variable picks the
+Dockerfile; the site has no other setting.
+
 ## Tests
 
 `site/*.test.ts` (vitest): the parser, rendering, navigation, the link check, search, icons, the API reference, a whole
