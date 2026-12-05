@@ -92,7 +92,7 @@ code, kbd, pre { font-family: 'Geist Mono', ui-monospace, monospace; }
   border-bottom: 1px solid var(--border);
 }
 .top-inner { display: flex; align-items: center; gap: 16px; max-width: var(--page); margin: 0 auto; padding: 0 32px; }
-.top-row .top-inner { height: var(--row); border-bottom: 1px solid var(--border); }
+.top-row .top-inner { height: var(--row); }
 .logo { display: flex; align-items: center; flex: 1 1 0; min-width: max-content; text-decoration: none; color: var(--fg); }
 .logo img { height: 26px; width: auto; }
 [data-theme='dark'] .logo-light, :root:not([data-theme='dark']) .logo-dark { display: none; }
@@ -293,7 +293,7 @@ dialog.search::backdrop { background: rgb(0 0 0 / 0.5); }
 @media (max-width: 900px) {
   :root { --tabs: 0px; }
   .top-tabs { display: none; }
-  .top-row .top-inner { border-bottom: 0; padding: 0 16px; gap: 8px; }
+  .top-row .top-inner { padding: 0 16px; gap: 8px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
   .menu { display: grid; }
   .logo { flex: 0 0 auto; }
