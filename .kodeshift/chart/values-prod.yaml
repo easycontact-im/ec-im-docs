@@ -5,7 +5,7 @@ chart:
 fullnameOverride: ec-im-docs
 image:
   repository: tr-ist-harbor.easycontact.ai/easycontactai/ec-im-docs
-  tag: prod-prod-625f80a
+  tag: prod-prod-7e8eb4a
   pullPolicy: Always
 
 replicaCount: 1
