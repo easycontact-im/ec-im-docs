@@ -114,6 +114,9 @@ Connections define the target systems your workflows interact with — SSH serve
 
     **Credentials:** the token, the username and password, or the API key with the header that carries it (delivered to agent vault)
 
+    The agent sends them only to the **Base URL**'s scheme, host and port, stored in its vault with them; a workflow
+    cannot send them anywhere else. After changing the Base URL, deliver the credentials again.
+
     **Available Actions:** `http.request`
 
     <Info>
@@ -159,7 +162,8 @@ Connections define the target systems your workflows interact with — SSH serve
     | **Server URL** | Jira instance URL | `https://mycompany.atlassian.net` |
     | **Email** | Jira account email | `deploy@company.com` |
 
-    **Credentials:** API token delivered to agent vault
+    **Credentials:** API token delivered to agent vault, with the Base URL: the agent sends the token only to that
+    address, whatever a workflow names. After changing the Base URL, deliver the credentials again.
 
     **Available Actions:** `jira.createIssue`, `jira.updateIssue`, `jira.addComment`, `jira.transitionIssue`
   </Accordion>

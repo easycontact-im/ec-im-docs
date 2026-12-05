@@ -168,7 +168,7 @@ Make HTTP/HTTPS requests to any API endpoint. Useful for interacting with REST A
 | Parameter | Description | Example |
 |-----------|-------------|---------|
 | **Method** | HTTP method | `GET`, `POST`, `PUT`, `DELETE`, `PATCH` |
-| **URL** | Full URL (supports template variables) | `https://api.example.com/deploy` |
+| **URL** | A full URL, or with a connection a path under its Base URL (supports template variables) | `/deploy` or `https://api.example.com/deploy` |
 | **Headers** | Key-value pairs | `Content-Type: application/json` |
 | **Body** | Request body (for POST/PUT/PATCH) | `{"version": "{{webhook.version}}"}` |
 | **Auth Type** | Authentication method | `none`, `basic`, `bearer`, `apiKey` |
@@ -186,6 +186,12 @@ Make HTTP/HTTPS requests to any API endpoint. Useful for interacting with REST A
 <Info>
   By default, the HTTP executor blocks requests to private IP ranges (127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) to prevent SSRF attacks. To allow private network access, set `ALLOW_PRIVATE_NETWORK=true` on the agent.
 </Info>
+
+<Warning>
+  A connection's credentials are sent only to its own address: the request's scheme, host and port must match the
+  connection's **Base URL**, which was delivered to the agent with the credentials. A request to another address with
+  that connection fails without being sent. Use a path, or a connection for the other address.
+</Warning>
 
 ---
 
