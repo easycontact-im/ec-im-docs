@@ -98,4 +98,3 @@ deploy:
   allow_fail: false
   parallel_execution: false
   trigger: auto
-  engine: shiftlabs
