@@ -6,7 +6,7 @@ icon: "code"
 
 ## Overview
 
-The Custom integration allows you to connect any monitoring tool, script, or application that can send HTTP POST requests. EasyContact automatically extracts common fields and captures additional data as tags.
+The Custom integration allows you to connect any monitoring tool, script, or application that can send HTTP POST requests. EasyAlert automatically extracts common fields and captures additional data as tags.
 
 <Info>
   Use Custom integration when your monitoring tool isn't in our supported list, or when you want to send alerts from custom applications.
@@ -17,7 +17,7 @@ The Custom integration allows you to connect any monitoring tool, script, or app
 ## Setup Instructions
 
 <Steps>
-  <Step title="Create Integration in EasyContact">
+  <Step title="Create Integration in EasyAlert">
     1. Go to **Configuration** → **Integrations**
     2. Click **Add Integration**
     3. Select **Custom** as the type
@@ -28,7 +28,7 @@ The Custom integration allows you to connect any monitoring tool, script, or app
     Set up your monitoring tool or script to POST JSON to the webhook URL
   </Step>
   <Step title="Send a Test Event">
-    Send a test payload and verify it appears in EasyContact
+    Send a test payload and verify it appears in EasyAlert
   </Step>
   <Step title="Configure Mappings">
     Adjust severity mapping and enrichment based on your payload structure
@@ -42,7 +42,7 @@ The Custom integration allows you to connect any monitoring tool, script, or app
 Your webhook URL:
 
 ```
-https://api.easycontact.ai/api/v1/webhooks/ingest/{token}
+https://api.easyalert.io/api/v1/webhooks/ingest/{token}
 ```
 
 ### Request Format
@@ -83,7 +83,7 @@ Send events in this structure for best results:
 
 ## Field Recognition
 
-EasyContact automatically recognizes these common field names:
+EasyAlert automatically recognizes these common field names:
 
 ### Title Fields
 - `title`, `name`, `subject`, `summary`
@@ -154,7 +154,7 @@ The levels `critical`, `high`, `warning`, `info` and `ok` are kept as sent. Othe
 
 These values are automatically mapped:
 
-| Input Value | EasyContact Severity |
+| Input Value | EasyAlert Severity |
 |-------------|---------------------|
 | critical, crit, high, disaster, fatal, emergency, P1, sev1, severity1 | Critical |
 | error, err, medium, major, P2, sev2, severity2 | High |
@@ -168,7 +168,7 @@ Values are case-insensitive.
 
 ## Status Values
 
-| Input Value | EasyContact Status |
+| Input Value | EasyAlert Status |
 |-------------|-------------------|
 | ok, resolved, recovery, clear, normal, closed, inactive, resolved_with_alert | OK |
 | *(any other value, e.g., problem, alert, triggered, firing)* | Problem |
@@ -440,7 +440,7 @@ axios.post(webhookUrl, payload)
   <Accordion title="Recovery not resolving incident">
     1. Include same `eventId` in recovery
     2. Set `status` to "resolved" or "ok"
-    3. Verify both payloads reach EasyContact
+    3. Verify both payloads reach EasyAlert
   </Accordion>
 </AccordionGroup>
 

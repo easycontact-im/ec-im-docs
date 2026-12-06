@@ -95,7 +95,7 @@
     "links": [
       {
         "label": "Support",
-        "href": "mailto:contact@easycontact.ai"
+        "href": "mailto:contact@easyalert.io"
       }
     ],
     "primary": {
@@ -106,7 +106,7 @@
   },
   "footer": {
     "socials": {
-      "linkedin": "https://www.linkedin.com/company/easycontact-ai/"
+      "linkedin": "https://www.linkedin.com/company/easyalert.io/"
     }
   },
   "redirects": [
