@@ -105,7 +105,7 @@ export function layout(
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:url" content="${SITE_URL}${page.url}">
 <meta property="og:type" content="article">
-<link rel="icon" href="/images/favicon.png" type="image/png">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon.ico" sizes="32x32"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/images/favicon-512x512.png">
 <link rel="stylesheet" href="${asset('style.css', version)}">
 <script src="${asset('theme.js', version)}"></script>
 <script type="module" src="${asset('app.js', version)}"></script>
@@ -157,7 +157,7 @@ export function redirect(destination: string): string {
 export function notFound(config: SiteConfig, version = ''): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found · ${escapeHtml(config.name)} Docs</title><link rel="icon" href="/images/favicon.png" type="image/png"><link rel="stylesheet" href="${asset('style.css', version)}"><script src="${asset('theme.js', version)}"></script></head>
+<title>Page not found · ${escapeHtml(config.name)} Docs</title><link rel="icon" href="/images/favicon.svg" type="image/svg+xml"><link rel="icon" href="/images/favicon.ico" sizes="32x32"><link rel="icon" href="/images/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/images/favicon-512x512.png"><link rel="stylesheet" href="${asset('style.css', version)}"><script src="${asset('theme.js', version)}"></script></head>
 <body><main class="not-found"><h1>Page not found</h1><p>The page you asked for is not in the documentation.</p><p><a class="button" href="/">Documentation home</a></p></main></body></html>
 `;
 }
