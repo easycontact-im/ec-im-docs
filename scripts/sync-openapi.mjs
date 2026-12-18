@@ -14,7 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const SOURCE = join(ROOT, '..', 'ec-im-api', 'tests', 'fixtures', 'openapi.json')
 export const COPY = join(ROOT, 'api-reference', 'openapi.json')
 
-/** The operations customers call with their own token or key, never a session */
+/** The operations customers call with their own token or key, never a session; every other operation stays out of the reference */
 export const PUBLIC = [
   ['post', '/api/v1/webhooks/ingest/{webhookToken}'],
   ['post', '/api/v1/automation/webhooks/{webhookKey}'],
